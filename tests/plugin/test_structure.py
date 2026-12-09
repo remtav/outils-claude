@@ -209,6 +209,38 @@ class PreparerIssue(unittest.TestCase):
         self.assertRegex(text, r"[Jj]amais.*CI verte")
 
 
+class IssueDeSequence(unittest.TestCase):
+    """/kalmia:planifier crée l'issue de séquence ; /kalmia:vague la suit, avec repli sur les chaînes calculées."""
+
+    def test_modele_existe_avec_les_sous_titres_lus_par_vague(self):
+        text = read(os.path.join(PLUGIN, "modeles", "sequence-vagues.md"))
+        for mot in ("## Vague <N> (", "**Conditions de départ**", "**Chaîne A**", "**En parallèle**",
+                    "**Fin de vague**", "**Approbations données d'avance**", "## Hors vague", "`séquence`"):
+            self.assertIn(mot, text)
+
+    def test_planifier_cree_l_issue_de_sequence(self):
+        text = read(os.path.join(PLUGIN, "commands", "planifier.md"))
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/modeles/sequence-vagues.md", text)
+        self.assertIn("étiquette `séquence`", text)
+        self.assertIn("Séquence : #x", text)
+        self.assertIn("Prêt : /kalmia:vague N (séquence #x)", text)
+        self.assertIn("En `lecture-seule`, affiche le corps de l'issue de séquence sans la créer.", text)
+        self.assertIn("issues étiquetées `séquence`", text)  # calcul de M
+
+    def test_vague_suit_la_sequence_avec_repli(self):
+        text = read(os.path.join(PLUGIN, "commands", "vague.md"))
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/modeles/sequence-vagues.md", text)
+        self.assertIn("**Former les chaînes avec une issue de séquence.**", text)
+        self.assertIn("**Former les chaînes sans issue de séquence.**", text)
+        self.assertIn("Vague N non lancée : <condition manquante> (séquence #x)", text)
+        self.assertIn("`Écarts avec la séquence #x :`", text)
+        self.assertIn("la séquence seule ne suffit pas", text)
+
+    def test_journal_cite_la_sequence(self):
+        text = read(os.path.join(PLUGIN, "modeles", "journal-vagues.md"))
+        self.assertIn("séquence #x", text)
+
+
 class AucuneDonneeDeProjet(unittest.TestCase):
     """Rien de propre à un projet (remtav/template ou autre) dans le plugin."""
 

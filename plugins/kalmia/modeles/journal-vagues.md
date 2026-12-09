@@ -19,7 +19,7 @@ Une ligne par événement, ajoutée **à la fin** du fichier (jamais de modifica
 
 | Événement | Ligne |
 |---|---|
-| départ d'une vague | `- <heure> \| vague N \| ouverte \| prévus P` |
+| départ d'une vague | `- <heure> \| vague N \| ouverte \| prévus P [\| séquence #x]` (issue de séquence suivie, s'il y en a une) |
 | résultat d'une issue | `- <heure> \| vague N \| issue #I \| taille T \| fusionnée\|ouverte\|bloquée \| <PR #n ou —> \| <raison, si ouverte ou bloquée>` |
 | arrêt sur panne systémique | `- <heure> \| vague N \| suspendue \| CI : <vérification> en erreur sans verdict sur #a, #b ; cause probable commune` |
 | coupure constatée | `- <heure> \| vague N \| coupée \| complétés C/P` |
