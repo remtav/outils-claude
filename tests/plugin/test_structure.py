@@ -314,6 +314,16 @@ class ReglesCommunes(unittest.TestCase):
             self.assertIn(mot, text)
 
 
+class TestVagueNeFermePasTantQuIlResteDuTravail(unittest.TestCase):
+    """/kalmia:vague boucle tant qu'une action autonome existe ; mises à jour en tableau."""
+
+    def test_boucle_avant_fermeture_et_tableau(self):
+        text = read(os.path.join(PLUGIN, "commands", "vague.md"))
+        self.assertIn("Ne jamais fermer tant qu'une action autonome existe", text)
+        self.assertIn("| Issue | PR | État | Sujet |", text)
+        self.assertLess(text.index("## 4 bis."), text.index("## 5. Résumé final"))
+
+
 if __name__ == "__main__":
     unittest.main()
 
