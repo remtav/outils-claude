@@ -1,0 +1,39 @@
+# Conventions, secrets et workflows (modèle du plugin kalmia, /kalmia:installer-vagues).
+# Un seul job : chaque job est facturé à la minute supérieure. Pas de `push` sur main : la PR suffit.
+# Sans CI réussie, le garde de fusion du plugin refuse la fusion : ce workflow en donne une dès le départ.
+name: Conventions
+
+on:
+  pull_request:
+
+# Un nouveau commit annule la vérification du commit précédent, devenue inutile.
+concurrency:
+  group: conventions-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  conventions:
+    name: Conventions, secrets et workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Nom de la branche
+        env:
+          BRANCHE: ${{ github.head_ref }}
+        run: bash scripts/verifier-conventions.sh branche "$BRANCHE"
+      - name: Messages de commit (Conventional Commits)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TETE: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/verifier-conventions.sh commits "$BASE" "$TETE"
+      - name: Analyse des secrets (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --verbose
+      # Version figée ; échoue si un workflow de .github/workflows/ est invalide.
+      - name: Validité des workflows (actionlint)
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
