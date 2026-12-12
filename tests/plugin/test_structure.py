@@ -110,7 +110,7 @@ class Composants(unittest.TestCase):
 
     def test_commandes_ont_une_description(self):
         names = [os.path.basename(p)[:-3] for p in plugin_files("commands/*.md")]
-        self.assertEqual(sorted(names), ["installer-vagues", "planifier", "preparer-issue", "release", "vague"])
+        self.assertEqual(sorted(names), ["installer-vagues", "planifier", "preparer-issue", "release", "update", "vague"])
         for path in plugin_files("commands/*.md"):
             self.assertRegex(frontmatter(path), r"(?m)^description: \S", path)
 
@@ -315,6 +315,14 @@ class ReglesCommunes(unittest.TestCase):
         text = read(os.path.join(PLUGIN, "commands", "installer-vagues.md"))
         for mot in ("regles-communes.md", "@AGENTS.md", "## Définition de terminé commune"):
             self.assertIn(mot, text)
+
+
+class TestCommandeUpdate(unittest.TestCase):
+    def test_update_est_en_lecture_seule_et_en_tableau(self):
+        text = read(os.path.join(PLUGIN, "commands", "update.md"))
+        self.assertIn("| Issue | PR | État | Sujet |", text)
+        self.assertIn("aucune écriture", text.lower())
+        self.assertIn("/kalmia:update", read(os.path.join(PLUGIN, "commands", "vague.md")))
 
 
 class TestVagueNeFermePasTantQuIlResteDuTravail(unittest.TestCase):
