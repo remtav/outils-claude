@@ -162,3 +162,5 @@ claude plugin validate .
 ```
 
 Essai local sans installer : `claude --plugin-dir plugins/kalmia`.
+
+CI de ce dépôt (sur chaque PR) : `.github/workflows/ci.yml` lance les trois suites ci-dessus ; `.github/workflows/conventions.yml` vérifie le nom de branche, les messages de commit (Conventional Commits, `scripts/verifier-conventions.sh`), les secrets (gitleaks) et les workflows (actionlint). Ce sont les modèles que `/kalmia:installer-vagues` installe dans les projets.
