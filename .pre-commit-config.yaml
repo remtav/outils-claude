@@ -1,0 +1,20 @@
+# Hooks de pré-commit (modèle du plugin kalmia). Installer pre-commit (pipx install pre-commit),
+# puis : pre-commit install (installe les hooks commit-msg et pre-push).
+# Mêmes vérifications que la CI (.github/workflows/conventions.yml), par scripts/verifier-conventions.sh.
+minimum_pre_commit_version: "3.2.0"
+default_install_hook_types: [commit-msg, pre-push]
+repos:
+  - repo: local
+    hooks:
+      - id: message-de-commit
+        name: Message de commit (Conventional Commits)
+        entry: bash scripts/verifier-conventions.sh message
+        language: system
+        stages: [commit-msg]
+      - id: nom-de-branche
+        name: Nom de branche (<numéro-issue>-<slug>)
+        entry: bash scripts/verifier-conventions.sh branche
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true
