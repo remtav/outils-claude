@@ -1,5 +1,5 @@
 ---
-description: Planifie les prochaines vagues à partir du journal (.claude/journal-vagues.md) - ajuste le budget et les estimations, redécoupe les issues bloquées ou refusées, classe les issues par priorité, pose les questions qui attendent une réponse humaine (puis prépare les issues et les rend prêtes), forme des vagues où les issues qui touchent les mêmes fichiers passent l'une après l'autre, pose les étiquettes vague-N et taille-*. Après elle, /kalmia:vague N ne demande plus rien à personne. Prévue pour Opus. Argument facultatif - nombre de vagues à former (2 par défaut) et/ou « lecture-seule ».
+description: Planifie les prochaines vagues à partir du journal (.claude/journal-vagues.md) - ajuste le budget et les estimations, redécoupe les issues bloquées ou refusées, classe les issues par priorité, pose les questions qui attendent une réponse humaine (puis prépare les issues et les rend prêtes), forme des vagues où les issues qui touchent les mêmes fichiers passent l'une après l'autre, pose les étiquettes vague-N et taille-*. Après elle, /kalmia:go N ne demande plus rien à personne. Prévue pour Opus. Argument facultatif - nombre de vagues à former (2 par défaut) et/ou « lecture-seule ».
 argument-hint: "[nombre de vagues] [lecture-seule]"
 model: opus
 ---
@@ -9,7 +9,7 @@ Tu es le **planificateur** des vagues du projet courant (plugin kalmia). Argumen
 - Un entier `K` → forme `K` vagues (par défaut **2**).
 - `lecture-seule` → calcule et affiche tout, mais **n'écris rien** : ni étiquette, ni issue, ni commentaire, ni modification du journal, et **ne pose aucune question** (les réponses ne pourraient pas être enregistrées : liste-les dans le résumé, sous « Questions à poser »). Le résumé dit alors « lecture seule : rien n'a été écrit ».
 
-**But** : toute l'interaction humaine a lieu **ici**, avant l'implémentation. Quand cette commande se termine, chaque issue d'une vague est `prête`, sans question ouverte : `/kalmia:vague N` n'a plus rien à demander à personne.
+**But** : toute l'interaction humaine a lieu **ici**, avant l'implémentation. Quand cette commande se termine, chaque issue d'une vague est `prête`, sans question ouverte : `/kalmia:go N` n'a plus rien à demander à personne.
 
 Règles de planification : section « Règles de planification » (ou « Planification ») du `CLAUDE.md` du projet (tailles, budget, fichiers, dépendances). Format du journal : section « Format » de `.claude/journal-vagues.md`. Accès GitHub : outils MCP GitHub (`mcp__github__*`), `gh` en alternative ; `owner/repo` d'après `git remote get-url origin`.
 
@@ -59,8 +59,8 @@ Pour chaque issue ouverte dont la dernière ligne `issue` est `bloquée`, ou `ou
 1. Lis l'issue, ses commentaires et, s'il y en a une, la raison donnée sur sa PR (ligne du réviseur ou de l'implementeur), **sans lire le diff**.
 2. **Trop grosse ou trop floue** (plusieurs livrables, critères non vérifiables, taille effective > 4) → **redécoupe** :
    - crée de nouvelles issues avec le modèle enrichi `.github/ISSUE_TEMPLATE/tache.md` (sections Contexte, Fichiers probablement touchés, Critères d'acceptation, Taille, Dépendances, Plan d'implémentation, Tests à écrire d'abord, Commandes de vérification, Hors portée et pièges, Exemples à imiter, Questions ouvertes ; voir `${CLAUDE_PLUGIN_ROOT}/modeles/tache.md`), chacune de taille 1 ou 2, le contexte commençant par `Découpée de #<originale>.` ; remplis **toutes** les sections avec des chemins qui existent (lis le code au besoin) ;
-   - étiquette chacune `taille-1` ou `taille-2`, plus `prête` si toutes les sections sont remplies et les « Questions ouvertes » vides, sinon `à-préciser` (crée ces étiquettes si elles manquent ; l'issue sera ensuite complétée par `/kalmia:preparer-issue #N`) ;
-   - sur l'originale : un commentaire qui liste les nouvelles issues, et retire son étiquette `vague-*` (elle ne doit plus être reprise par `/kalmia:vague`). Ne la ferme pas : l'utilisateur la fermera.
+   - étiquette chacune `taille-1` ou `taille-2`, plus `prête` si toutes les sections sont remplies et les « Questions ouvertes » vides, sinon `à-préciser` (crée ces étiquettes si elles manquent ; l'issue sera ensuite complétée par `/kalmia:issue #N`) ;
+   - sur l'originale : un commentaire qui liste les nouvelles issues, et retire son étiquette `vague-*` (elle ne doit plus être reprise par `/kalmia:go`). Ne la ferme pas : l'utilisateur la fermera.
 3. **Attente humaine** (`humain :` : approbation, décision, entente écrite) : ne la replanifie pas ; elle est reprise **par la personne responsable**, pas par une vague. Liste-la dans le résumé sous « À décider par un humain » avec ce qui est attendu.
 4. **Bloquée pour une raison extérieure** : si c'est une **décision** que seul l'utilisateur peut prendre → note la question pour l'étape 6 (une fois répondue, l'issue redevient candidate) ; si c'est autre chose (accès manquant, service externe) → ne la replanifie pas ; signale-la dans le résumé avec la raison.
 5. Sinon (échec ponctuel) → elle redevient candidate à l'étape 5, sans changement.
@@ -77,13 +77,13 @@ Pour chaque issue ouverte dont la dernière ligne `issue` est `bloquée`, ou `ou
    3. le type : régression ou bug > fonctionnalité > nettoyage, doc, confort ;
    4. à égalité, le numéro d'issue le plus bas d'abord (les issues découpées juste après leur originale).
 3. **Fichiers** : lis la section « Fichiers probablement touchés » de chaque issue (pas de lecture du code à ce stade). Elle sert à **ordonner**, pas à exclure : deux issues qui partagent un fichier (ou dont un chemin est un dossier contenant l'autre) sont **liées**. Dans une vague, les issues liées s'exécutent **l'une après l'autre** (une chaîne) ; les issues non liées s'exécutent **en parallèle**. Section absente ou trop vague pour trancher : l'issue est considérée liée à toutes les autres de sa vague (elle passera seule, après elles) ; signale-le.
-4. **Dépendances** : section « Dépendances » et mentions « Dépend de #n ». Une dépendance est **remplie** seulement si l'issue est fermée ou sa PR **fusionnée**. Une dépendance dont la PR est ouverte (attente humaine, refusée, CI échouée) **n'est pas remplie** : l'issue dépendante n'entre **dans aucune vague** tant qu'elle ne l'est pas (« En attente : dépend de #n, PR #p non fusionnée »), car `/kalmia:vague` ne lance pas une issue dont la dépendance n'est pas fusionnée. Une issue dont la dépendance est dans une vague **formée ici** va dans une vague **postérieure** à celle-ci, jamais dans la même.
+4. **Dépendances** : section « Dépendances » et mentions « Dépend de #n ». Une dépendance est **remplie** seulement si l'issue est fermée ou sa PR **fusionnée**. Une dépendance dont la PR est ouverte (attente humaine, refusée, CI échouée) **n'est pas remplie** : l'issue dépendante n'entre **dans aucune vague** tant qu'elle ne l'est pas (« En attente : dépend de #n, PR #p non fusionnée »), car `/kalmia:go` ne lance pas une issue dont la dépendance n'est pas fusionnée. Une issue dont la dépendance est dans une vague **formée ici** va dans une vague **postérieure** à celle-ci, jamais dans la même.
 5. **Remplissage** : numéros de vague à partir de `M + 1`, où `M` est le plus grand `N` vu dans les étiquettes `vague-N` du dépôt (même posées hors planification, sans issue de séquence), dans le journal et dans les titres `## Vague N` des issues étiquetées `séquence` (ouvertes et fermées). Pour chaque vague, dans l'ordre : parcours les candidates **par priorité** et ajoute une issue seulement si :
    - la somme des tailles effectives reste **≤ budget** ;
    - toutes ses dépendances sont fermées ou dans une vague **précédente** formée ici.
 
    Une issue qui ne rentre pas est sautée pour cette vague (elle ouvre la suivante) ; les suivantes qui rentrent sont prises. **Partager des fichiers n'empêche pas de grouper** : cinq issues qui touchent les mêmes fichiers peuvent former une même vague, en chaîne. Une issue seule plus grosse que le budget forme une vague à elle seule (signale-le). Arrête-toi après `K` vagues ou quand il n'y a plus de candidate.
-6. Pour chaque vague, note ses **chaînes** (composantes liées par les fichiers, dans l'ordre de priorité, ex. `#12 → #15 → #19 ‖ #14 ‖ #20 → #21`) : c'est ce que l'utilisateur verra à l'étape 7 et ce que `/kalmia:vague` reconstituera lui-même à partir des mêmes sections.
+6. Pour chaque vague, note ses **chaînes** (composantes liées par les fichiers, dans l'ordre de priorité, ex. `#12 → #15 → #19 ‖ #14 ‖ #20 → #21`) : c'est ce que l'utilisateur verra à l'étape 7 et ce que `/kalmia:go` reconstituera lui-même à partir des mêmes sections.
 
 Rien n'est encore écrit sur GitHub : ce plan est **provisoire** jusqu'à l'étape 7.
 
@@ -91,7 +91,7 @@ Rien n'est encore écrit sur GitHub : ce plan est **provisoire** jusqu'à l'éta
 
 Passe en revue **tout ce qui, dans le plan provisoire, attend une réponse ou une préparation**, pour que les vagues soient 100 % autonomes :
 
-1. **Issues sans `prête` placées dans une vague** : prépare-les toi-même en suivant les sections 1 à 3 de `${CLAUDE_PLUGIN_ROOT}/commands/preparer-issue.md` (lire le code, écrire l'issue au modèle enrichi : Contexte, Fichiers probablement touchés, Critères d'acceptation, Taille, Dépendances, Plan d'implémentation, Tests à écrire d'abord, Commandes de vérification, Hors portée et pièges, Exemples à imiter, Questions ouvertes). Les décisions qui te manquent deviennent des questions.
+1. **Issues sans `prête` placées dans une vague** : prépare-les toi-même en suivant les sections 1 à 3 de `${CLAUDE_PLUGIN_ROOT}/commands/issue.md` (lire le code, écrire l'issue au modèle enrichi : Contexte, Fichiers probablement touchés, Critères d'acceptation, Taille, Dépendances, Plan d'implémentation, Tests à écrire d'abord, Commandes de vérification, Hors portée et pièges, Exemples à imiter, Questions ouvertes). Les décisions qui te manquent deviennent des questions.
 2. **Questions ouvertes** des issues `à-préciser` placées dans une vague, et issues bloquées en attente d'une décision (étape 4.4).
 3. **Incertitudes du plan** : une issue à scinder dont le découpage n'est pas évident, deux issues de même priorité dont l'ordre change le résultat, une section « Fichiers » absente.
 
@@ -115,13 +115,13 @@ Après validation :
 1. pose `taille-*` aux issues qui n'en avaient pas ;
 2. pose `vague-N` sur chaque issue de la vague `N` (crée l'étiquette si elle n'existe pas) ;
 3. une issue placée dans une vague **doit** être `prête` : vérifie-le (relis ses étiquettes) avant de poser `vague-N`, sinon retire-la du plan ;
-4. **issue de séquence** : crée **une** issue pour toutes les vagues formées, d'après `${CLAUDE_PLUGIN_ROOT}/modeles/sequence-vagues.md`, titre `Vagues N et N+1 : séquence d'implémentation` (`Vague N : séquence d'implémentation` pour une seule vague), étiquette `séquence` (crée-la si elle manque), **sans** `vague-*` ni `taille-*`. Elle recopie le plan validé : pour chaque vague, les conditions de départ (vague précédente fermée, dépendances à fusionner), les chaînes **dans l'ordre validé** avec leurs fichiers communs, ce qui part en parallèle, la fin de vague (issues `approbation-humaine`), et les **approbations données d'avance** (seulement celles que l'issue concernée consigne dans sa section `## Décisions`) ; puis « Hors vague » (en attente, reprises, à fermer). Chaque issue sur sa propre ligne de liste : `#n (taille)`, ou `#n (taille, compte k)` quand la taille effective diffère. Pour chaque issue `séquence` encore **ouverte** dont toutes les vagues sont fermées au journal ou remplacées par ce plan : commente `Remplacée par #x.` puis ferme-la (ce n'est pas une tâche). Une issue `séquence` d'une vague encore non fermée reste ouverte. `/kalmia:vague N` suit cette issue sans autre consigne.
+4. **issue de séquence** : crée **une** issue pour toutes les vagues formées, d'après `${CLAUDE_PLUGIN_ROOT}/modeles/sequence-vagues.md`, titre `Vagues N et N+1 : séquence d'implémentation` (`Vague N : séquence d'implémentation` pour une seule vague), étiquette `séquence` (crée-la si elle manque), **sans** `vague-*` ni `taille-*`. Elle recopie le plan validé : pour chaque vague, les conditions de départ (vague précédente fermée, dépendances à fusionner), les chaînes **dans l'ordre validé** avec leurs fichiers communs, ce qui part en parallèle, la fin de vague (issues `approbation-humaine`), et les **approbations données d'avance** (seulement celles que l'issue concernée consigne dans sa section `## Décisions`) ; puis « Hors vague » (en attente, reprises, à fermer). Chaque issue sur sa propre ligne de liste : `#n (taille)`, ou `#n (taille, compte k)` quand la taille effective diffère. Pour chaque issue `séquence` encore **ouverte** dont toutes les vagues sont fermées au journal ou remplacées par ce plan : commente `Remplacée par #x.` puis ferme-la (ce n'est pas une tâche). Une issue `séquence` d'une vague encore non fermée reste ouverte. `/kalmia:go N` suit cette issue sans autre consigne.
 
 En `lecture-seule`, affiche le corps de l'issue de séquence sans la créer.
 
 ## 8. Noter les réglages
 
-Remplace dans les **réglages** du journal les lignes `budget:` et `estimations:` par les nouvelles valeurs (ne touche à aucune ligne d'événement). Le budget n'est noté **que là** : ne l'écris nulle part ailleurs. Commite directement sur `main`, comme décrit dans « Écrire une ligne au journal » de la commande vague du plugin (`${CLAUDE_PLUGIN_ROOT}/commands/vague.md` ; MCP de préférence, sinon git par un worktree temporaire), avec le message `journal: planification (budget B)`. Si l'écriture sur `main` est refusée, donne les deux lignes dans le résumé pour que l'utilisateur les reporte.
+Remplace dans les **réglages** du journal les lignes `budget:` et `estimations:` par les nouvelles valeurs (ne touche à aucune ligne d'événement). Le budget n'est noté **que là** : ne l'écris nulle part ailleurs. Commite directement sur `main`, comme décrit dans « Écrire une ligne au journal » de la commande vague du plugin (`${CLAUDE_PLUGIN_ROOT}/commands/go.md` ; MCP de préférence, sinon git par un worktree temporaire), avec le message `journal: planification (budget B)`. Si l'écriture sur `main` est refusée, donne les deux lignes dans le résumé pour que l'utilisateur les reporte.
 
 ## 9. Résumé (court)
 
@@ -137,7 +137,7 @@ En attente : #i — <raison>, …
 À décider par un humain : #i / PR #p — <ce qui est attendu>, … (issues déjà à l'état `humain :` au journal)
 Questions à poser : #i <question>, … (seulement en lecture seule, ou sans réponse possible)
 Séquence : #x (remplace #y)
-Prêt : /kalmia:vague N (séquence #x) — aucune intervention requise (chaque issue est prête)
+Prêt : /kalmia:go N (séquence #x) — aucune intervention requise (chaque issue est prête)
 ```
 
 Rien d'autre : pas de détail d'analyse, sauf demande de l'utilisateur. N'écris la ligne « Prêt » que si toutes les issues des vagues formées sont `prête` et étiquetées, et que l'issue de séquence est créée.

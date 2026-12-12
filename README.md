@@ -8,8 +8,8 @@ Dépôt de référence des outils Claude Code de remtav. C'est un **marketplace*
 
 La mécanique des vagues pour développer un projet avec Claude Code, y compris sur le web ou depuis un téléphone :
 
-- **issues** : unités de travail implémentables seules, taillées 1, 2 ou 4 points (étiquettes `taille-1|2|4`), **préparées** avec Opus par `/kalmia:preparer-issue` (étiquette `prête`) pour que Sonnet les implémente sans rien deviner ;
-- **vagues** : groupes d'issues classés par priorité (étiquette `vague-N`), lancés d'un coup par `/kalmia:vague N` : les issues qui touchent les mêmes fichiers sont faites l'une après l'autre, les autres en parallèle ;
+- **issues** : unités de travail implémentables seules, taillées 1, 2 ou 4 points (étiquettes `taille-1|2|4`), **préparées** avec Opus par `/kalmia:issue` (étiquette `prête`) pour que Sonnet les implémente sans rien deviner ;
+- **vagues** : groupes d'issues classés par priorité (étiquette `vague-N`), lancés d'un coup par `/kalmia:go N` : les issues qui touchent les mêmes fichiers sont faites l'une après l'autre, les autres en parallèle ;
 - **releases** : plusieurs vagues, closes par `/kalmia:release` (tests, audit, nettoyage, notes, tag).
 
 L'orchestrateur reste léger en contexte : il délègue chaque issue à un sous-agent `implementeur` et chaque PR à un sous-agent `reviseur`, qui répondent en une ligne. Un journal permet de reprendre une vague coupée et de calibrer le budget de points.
@@ -42,22 +42,22 @@ L'orchestrateur reste léger en contexte : il délègue chaque issue à un sous-
 
    ou `/kalmia:installer-vagues "<commande de vérification>"` pour imposer la commande de vérification rapide. La commande demande l'autorisation d'écrire dans `.claude/` (dossier protégé par Claude Code). Elle n'écrase aucun fichier existant et peut être relancée. Elle installe aussi une base de bonnes pratiques : CI de conventions (`conventions.yml` : branche, commits, gitleaks, actionlint) et `pre-commit`, CI de base (`ci.yml`, qui lance la vérification rapide) et Dependabot mensuel, revue Claude en CI (`claude-review.yml`, secret `CLAUDE_CODE_OAUTH_TOKEN` : `claude setup-token` puis `gh secret set CLAUDE_CODE_OAUTH_TOKEN` ; sans lui, la revue est sautée), règles communes dans `CLAUDE.md` et gabarits de PR et d'ADR. Supprimer avant de commiter ce qu'on ne veut pas.
 
-3. Relire et commiter les fichiers créés, puis `/kalmia:preparer-issue #N` pour chaque issue existante (elles n'ont pas l'étiquette `prête` : c'est voulu), `/kalmia:planifier` et `/kalmia:vague 1`.
+3. Relire et commiter les fichiers créés, puis `/kalmia:issue #N` pour chaque issue existante (elles n'ont pas l'étiquette `prête` : c'est voulu), `/kalmia:plan` et `/kalmia:go 1`.
 
-**Préparer (Opus) → vague (Sonnet)** : `/kalmia:preparer-issue` met l'effort de réflexion dans l'issue ; `/kalmia:vague` ne confie à Sonnet que les issues `prête`.
+**Préparer (Opus) → vague (Sonnet)** : `/kalmia:issue` met l'effort de réflexion dans l'issue ; `/kalmia:go` ne confie à Sonnet que les issues `prête`.
 
 Hors des sessions cloud, on peut aussi installer à la main : `/plugin marketplace add remtav/outils-claude` puis `/plugin install kalmia@outils-claude`.
 
 ### Commandes
 
-Les composants d'un plugin portent le préfixe du plugin. **Forme documentée et vérifiée : `/kalmia:<commande>`.** Le nom seul (`/vague`) n'est pas documenté par Claude Code : ne pas s'y fier.
+Les composants d'un plugin portent le préfixe du plugin. **Forme documentée et vérifiée : `/kalmia:<commande>`.** Le nom seul (`/go`) n'est pas documenté par Claude Code : ne pas s'y fier.
 
 | Commande | Rôle |
 |---|---|
 | `/kalmia:installer-vagues [commande]` | Prépare le projet : modèle d'issue, journal, sections « Règles communes » (définition de terminé commune, liste de contrôle de revue, conditions de fusion) et « Règles de planification » dans `CLAUDE.md` (ou `AGENTS.md`), commandes de vérification, CI de conventions et `pre-commit`, CI de base, Dependabot, revue Claude en CI, gabarits de PR et d'ADR, étiquettes `taille-*`, `prête`, `à-préciser`, `dependances` et `revue-claude`. |
-| `/kalmia:preparer-issue <idée \| #N> [brouillon]` | Prépare une issue (Opus) : lit le code, écrit l'issue au modèle enrichi (plan d'implémentation, tests à écrire d'abord, commandes de vérification, pièges, exemples, questions ouvertes), taille 1, 2 ou 4 (scinde au-delà), étiquettes `taille-N` + `prête`, ou `à-préciser` si une décision manque. `#N` enrichit une issue existante (texte d'origine gardé sous « Demande d'origine ») ; `brouillon` n'écrit rien. Ne pose jamais `vague-N`. |
-| `/kalmia:planifier [K] [lecture-seule]` | Lit le journal, ajuste budget et estimations, redécoupe les issues bloquées, classe les issues par priorité, puis forme les `K` prochaines vagues (2 par défaut) dans la limite du budget : des issues qui partagent des fichiers peuvent être dans la même vague, marquées pour passer en séquence. **Toute l'interaction humaine est ici** : les questions ouvertes (`à-préciser`, décisions attendues) sont posées à l'utilisateur, les issues non préparées sont préparées, le plan est validé ; ensuite seulement les étiquettes `vague-N` sont posées, avec une **issue de séquence** (étiquette `séquence`, modèle `modeles/sequence-vagues.md`) qui recopie le plan validé : ordre des chaînes, fin de vague, approbations données d'avance, conditions de départ. Après elle, `/kalmia:vague` ne demande plus rien. Lit `.claude/approbation-humaine` (fichiers dont la fusion exige une personne) : ces issues passent en fin de vague et ne comptent pas comme un échec ; le budget se calibre sur le taux d'achèvement autonome (hors attentes humaines, accès et dépendances), l'utilisation restant facultative. Prévue pour Opus. |
-| `/kalmia:vague <N \| vague-N \| reprise>` | Orchestre une vague **sans aucune question à l'utilisateur**, en suivant l'issue de séquence de la vague s'il y en a une (sinon chaînes calculées) : un `implementeur` par issue `prête`, chacun dans son propre worktree git (`isolation: "worktree"`) ; les issues qui touchent les mêmes fichiers forment une chaîne exécutée **l'une après l'autre** (chacune repart d'un `main` qui a fusionné la précédente), les chaînes différentes tournent en parallèle (3 au plus en même temps) ; une issue sans `prête` est notée `bloquée : non préparée` et aucun sous-agent n'est lancé), un `reviseur` par PR, fusion seulement si CI réussie **et** réviseur `approuvé`. Avant chaque lancement, vérifie que les dépendances de l'issue sont fusionnées ; s'arrête sur une panne systémique de la CI (même vérification en erreur sans verdict sur deux PR) ; liste « À décider par un humain », « Suivi à reprendre » (commits poussés après fusion) et « Branches orphelines » ; écrit le journal (raisons catégorisées : `humain :`, `dépendance :`, `refusée :`, `CI :`, `coupure :`, `externe :`). |
+| `/kalmia:issue <idée \| #N> [brouillon]` | Prépare une issue (Opus) : lit le code, écrit l'issue au modèle enrichi (plan d'implémentation, tests à écrire d'abord, commandes de vérification, pièges, exemples, questions ouvertes), taille 1, 2 ou 4 (scinde au-delà), étiquettes `taille-N` + `prête`, ou `à-préciser` si une décision manque. `#N` enrichit une issue existante (texte d'origine gardé sous « Demande d'origine ») ; `brouillon` n'écrit rien. Ne pose jamais `vague-N`. |
+| `/kalmia:plan [K] [lecture-seule]` | Lit le journal, ajuste budget et estimations, redécoupe les issues bloquées, classe les issues par priorité, puis forme les `K` prochaines vagues (2 par défaut) dans la limite du budget : des issues qui partagent des fichiers peuvent être dans la même vague, marquées pour passer en séquence. **Toute l'interaction humaine est ici** : les questions ouvertes (`à-préciser`, décisions attendues) sont posées à l'utilisateur, les issues non préparées sont préparées, le plan est validé ; ensuite seulement les étiquettes `vague-N` sont posées, avec une **issue de séquence** (étiquette `séquence`, modèle `modeles/sequence-vagues.md`) qui recopie le plan validé : ordre des chaînes, fin de vague, approbations données d'avance, conditions de départ. Après elle, `/kalmia:go` ne demande plus rien. Lit `.claude/approbation-humaine` (fichiers dont la fusion exige une personne) : ces issues passent en fin de vague et ne comptent pas comme un échec ; le budget se calibre sur le taux d'achèvement autonome (hors attentes humaines, accès et dépendances), l'utilisation restant facultative. Prévue pour Opus. |
+| `/kalmia:go <N \| vague-N \| reprise>` | Orchestre une vague **sans aucune question à l'utilisateur**, en suivant l'issue de séquence de la vague s'il y en a une (sinon chaînes calculées) : un `implementeur` par issue `prête`, chacun dans son propre worktree git (`isolation: "worktree"`) ; les issues qui touchent les mêmes fichiers forment une chaîne exécutée **l'une après l'autre** (chacune repart d'un `main` qui a fusionné la précédente), les chaînes différentes tournent en parallèle (3 au plus en même temps) ; une issue sans `prête` est notée `bloquée : non préparée` et aucun sous-agent n'est lancé), un `reviseur` par PR, fusion seulement si CI réussie **et** réviseur `approuvé`. Avant chaque lancement, vérifie que les dépendances de l'issue sont fusionnées ; s'arrête sur une panne systémique de la CI (même vérification en erreur sans verdict sur deux PR) ; liste « À décider par un humain », « Suivi à reprendre » (commits poussés après fusion) et « Branches orphelines » ; écrit le journal (raisons catégorisées : `humain :`, `dépendance :`, `refusée :`, `CI :`, `coupure :`, `externe :`). |
 | `/kalmia:release <tag> <N…> [depuis=…]` | Clôt une release : vagues fusionnées, suite complète, audit, PR de nettoyage, issues de consolidation, notes, tag seulement si tout est vert. |
 | `/kalmia:update [N]` | Affiche l'état d'une vague en tableau (issue, PR, état, sujet), lu sur GitHub ; lecture seule, sans sous-agent. Sans argument : la dernière vague non fermée. |
 
@@ -99,13 +99,13 @@ Le plugin ne contient **aucune donnée de projet**. Commandes et hooks lisent et
 
 | Fichier du projet | Contenu | Lu par |
 |---|---|---|
-| `.claude/journal-vagues.md` | journal, `budget:` (10 au départ) et `estimations:` | `/kalmia:vague`, `/kalmia:planifier` |
-| `CLAUDE.md`, section « Règles de planification » (ou « Planification ») | règles, budget de départ, commandes de vérification | `/kalmia:planifier`, agents |
+| `.claude/journal-vagues.md` | journal, `budget:` (10 au départ) et `estimations:` | `/kalmia:go`, `/kalmia:plan` |
+| `CLAUDE.md`, section « Règles de planification » (ou « Planification ») | règles, budget de départ, commandes de vérification | `/kalmia:plan`, agents |
 | `CLAUDE.md` (ou `AGENTS.md`), section « Définition de terminé commune » | cases recopiées dans chaque PR, liste de contrôle de revue, conditions de fusion | `kalmia:implementeur`, `kalmia:reviseur`, revue Claude |
 | `.github/pull_request_template.md` | gabarit de PR (mêmes blocs que l'implémenteur) | GitHub |
 | `.claude/verification-implementeur` | commande de vérification rapide (1ʳᵉ ligne utile) ; variable `VERIFICATION_IMPLEMENTEUR` prioritaire | contrôle de fin de l'implémenteur ; lu aussi par la CI de base (`ci.yml`) |
 | `.claude/tests-complets` | suite de tests complète (1ʳᵉ ligne utile) ; variable `RELEASE_TEST_CMD` prioritaire | `/kalmia:release` (`release.py tests` et `tag`) |
-| `.github/ISSUE_TEMPLATE/tache.md` | modèle d'issue | `/kalmia:planifier`, `/kalmia:release` |
+| `.github/ISSUE_TEMPLATE/tache.md` | modèle d'issue | `/kalmia:plan`, `/kalmia:release` |
 | hooks propres (lint, gardes d'autres agents) | `.claude/settings.json` du projet | Claude Code |
 
 Sans commande de vérification ni suite complète configurée, les gardes refusent plutôt que de deviner : le contrôle de fin bloque et dit où la configurer, `release.py` s'arrête sans tag.
@@ -115,7 +115,7 @@ Sans commande de vérification ni suite complète configurée, les gardes refuse
 Étape manuelle, une fois par projet : une **tâche planifiée** Claude Code sur le dépôt, qui démarre une nouvelle session (par ex. toutes les 3 heures, `0 */3 * * *` UTC), avec le prompt :
 
 ```
-/kalmia:vague reprise
+/kalmia:go reprise
 ```
 
 Sans vague coupée, la commande répond `Rien à reprendre` et s'arrête aussitôt, presque sans coût.
@@ -146,7 +146,7 @@ Côté projet, `autoUpdate: true` (bloc d'installation ci-dessus) fait rafraîch
 plugins/kalmia/
 ├── .claude-plugin/plugin.json
 ├── agents/        implementeur.md, reviseur.md, release-mecanique.md
-├── commands/      vague.md, planifier.md, release.md, installer-vagues.md, preparer-issue.md
+├── commands/      go.md, plan.md, release.md, installer-vagues.md, issue.md, update.md
 ├── hooks/         hooks.json, garde-agents-vague.py, garde-fusion.py, implementeur-stop-check.py, etat_arbre.py
 ├── scripts/       release.py
 └── modeles/       tache.md, journal-vagues.md, sequence-vagues.md, regles-planification.md, verification-implementeur, tests-complets, regles-communes.md, pull_request_template.md, adr-gabarit.md,
