@@ -206,7 +206,7 @@ class PreparerIssue(unittest.TestCase):
 
     def test_implementeur_recopie_la_definition_de_termine(self):
         text = read(os.path.join(PLUGIN, "agents", "implementeur.md"))
-        for mot in ("Définition de terminé commune", "Critères d'acceptation", "Vérifications lancées",
+        for mot in ("Définition de terminé commune", "Critères d'acceptation", "Preuves",
                     "pull_request_read", "update_pull_request", "git status", "git fetch origin main"):
             self.assertIn(mot, text)
         self.assertRegex(text, r"[Jj]amais.*CI verte")
@@ -298,10 +298,13 @@ class ReglesCommunes(unittest.TestCase):
     def test_gabarit_pr_reprend_les_blocs_de_l_implementeur(self):
         text = read(os.path.join(PLUGIN, "modeles", "pull_request_template.md"))
         for mot in ("Closes #", "## Critères d'acceptation", "## Définition de terminé commune",
-                    "## Vérifications lancées"):
+                    "## Preuves", "## Décisions pour l'humain", "## Revue"):
             self.assertIn(mot, text)
         dod = text.split("## Définition de terminé commune\n", 1)[1].split("\n## ", 1)[0]
-        self.assertNotIn("- [ ]", dod)
+        self.assertIn("- [ ]", dod)
+        self.assertLessEqual(len(text.splitlines()), 30)
+        for mot in ("gitleaks", "publish.yml", "feed"):
+            self.assertNotIn(mot, text)
 
     def test_gabarit_adr(self):
         text = read(os.path.join(PLUGIN, "modeles", "adr-gabarit.md"))
