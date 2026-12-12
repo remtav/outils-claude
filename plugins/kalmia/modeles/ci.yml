@@ -1,0 +1,30 @@
+# CI de base (modèle du plugin kalmia, /kalmia:installer-vagues). Lance sur chaque PR la vérification rapide du
+# projet, lue dans .claude/verification-implementeur : la même commande que le contrôle de fin de l'implémenteur.
+# Sans CI réussie, le garde de fusion du plugin refuse la fusion. Pas de push sur main : la PR suffit.
+name: CI
+
+on:
+  pull_request:
+
+# Un nouveau commit annule la vérification du commit précédent, devenue inutile.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verification:
+    name: Vérification rapide
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+{{PREPARATION}}
+      - name: Vérification rapide (.claude/verification-implementeur)
+        run: |
+          commande=$(grep -v '^[[:space:]]*#' .claude/verification-implementeur | grep -m1 -v '^[[:space:]]*$' || true)
+          if [ -z "$commande" ]; then echo "::error::Aucune commande dans .claude/verification-implementeur"; exit 1; fi
+          echo "Commande : $commande"
+          bash -c "$commande"

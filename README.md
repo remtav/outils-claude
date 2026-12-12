@@ -40,7 +40,7 @@ L'orchestrateur reste léger en contexte : il délègue chaque issue à un sous-
    /kalmia:installer-vagues
    ```
 
-   ou `/kalmia:installer-vagues "<commande de vérification>"` pour imposer la commande de vérification rapide. La commande demande l'autorisation d'écrire dans `.claude/` (dossier protégé par Claude Code). Elle n'écrase aucun fichier existant et peut être relancée.
+   ou `/kalmia:installer-vagues "<commande de vérification>"` pour imposer la commande de vérification rapide. La commande demande l'autorisation d'écrire dans `.claude/` (dossier protégé par Claude Code). Elle n'écrase aucun fichier existant et peut être relancée. Elle installe aussi une base de bonnes pratiques : CI de conventions (`conventions.yml` : branche, commits, gitleaks, actionlint) et `pre-commit`, CI de base (`ci.yml`, qui lance la vérification rapide) et Dependabot mensuel, revue Claude en CI (`claude-review.yml`, secret `CLAUDE_CODE_OAUTH_TOKEN` : `claude setup-token` puis `gh secret set CLAUDE_CODE_OAUTH_TOKEN` ; sans lui, la revue est sautée), règles communes dans `CLAUDE.md` et gabarits de PR et d'ADR. Supprimer avant de commiter ce qu'on ne veut pas.
 
 3. Relire et commiter les fichiers créés, puis `/kalmia:preparer-issue #N` pour chaque issue existante (elles n'ont pas l'étiquette `prête` : c'est voulu), `/kalmia:planifier` et `/kalmia:vague 1`.
 
@@ -54,7 +54,7 @@ Les composants d'un plugin portent le préfixe du plugin. **Forme documentée et
 
 | Commande | Rôle |
 |---|---|
-| `/kalmia:installer-vagues [commande]` | Prépare le projet : modèle d'issue, journal, section « Règles de planification » dans `CLAUDE.md`, commandes de vérification, étiquettes `taille-*`, `prête` et `à-préciser`. |
+| `/kalmia:installer-vagues [commande]` | Prépare le projet : modèle d'issue, journal, sections « Règles communes » (définition de terminé commune, liste de contrôle de revue, conditions de fusion) et « Règles de planification » dans `CLAUDE.md` (ou `AGENTS.md`), commandes de vérification, CI de conventions et `pre-commit`, CI de base, Dependabot, revue Claude en CI, gabarits de PR et d'ADR, étiquettes `taille-*`, `prête`, `à-préciser`, `dependances` et `revue-claude`. |
 | `/kalmia:preparer-issue <idée \| #N> [brouillon]` | Prépare une issue (Opus) : lit le code, écrit l'issue au modèle enrichi (plan d'implémentation, tests à écrire d'abord, commandes de vérification, pièges, exemples, questions ouvertes), taille 1, 2 ou 4 (scinde au-delà), étiquettes `taille-N` + `prête`, ou `à-préciser` si une décision manque. `#N` enrichit une issue existante (texte d'origine gardé sous « Demande d'origine ») ; `brouillon` n'écrit rien. Ne pose jamais `vague-N`. |
 | `/kalmia:planifier [K] [lecture-seule]` | Lit le journal, ajuste budget et estimations, redécoupe les issues bloquées, classe les issues par priorité, puis forme les `K` prochaines vagues (2 par défaut) dans la limite du budget : des issues qui partagent des fichiers peuvent être dans la même vague, marquées pour passer en séquence. **Toute l'interaction humaine est ici** : les questions ouvertes (`à-préciser`, décisions attendues) sont posées à l'utilisateur, les issues non préparées sont préparées, le plan est validé ; ensuite seulement les étiquettes `vague-N` sont posées, avec une **issue de séquence** (étiquette `séquence`, modèle `modeles/sequence-vagues.md`) qui recopie le plan validé : ordre des chaînes, fin de vague, approbations données d'avance, conditions de départ. Après elle, `/kalmia:vague` ne demande plus rien. Lit `.claude/approbation-humaine` (fichiers dont la fusion exige une personne) : ces issues passent en fin de vague et ne comptent pas comme un échec ; le budget se calibre sur le taux d'achèvement autonome (hors attentes humaines, accès et dépendances), l'utilisation restant facultative. Prévue pour Opus. |
 | `/kalmia:vague <N \| vague-N \| reprise>` | Orchestre une vague **sans aucune question à l'utilisateur**, en suivant l'issue de séquence de la vague s'il y en a une (sinon chaînes calculées) : un `implementeur` par issue `prête`, chacun dans son propre worktree git (`isolation: "worktree"`) ; les issues qui touchent les mêmes fichiers forment une chaîne exécutée **l'une après l'autre** (chacune repart d'un `main` qui a fusionné la précédente), les chaînes différentes tournent en parallèle (3 au plus en même temps) ; une issue sans `prête` est notée `bloquée : non préparée` et aucun sous-agent n'est lancé), un `reviseur` par PR, fusion seulement si CI réussie **et** réviseur `approuvé`. Avant chaque lancement, vérifie que les dépendances de l'issue sont fusionnées ; s'arrête sur une panne systémique de la CI (même vérification en erreur sans verdict sur deux PR) ; liste « À décider par un humain », « Suivi à reprendre » (commits poussés après fusion) et « Branches orphelines » ; écrit le journal (raisons catégorisées : `humain :`, `dépendance :`, `refusée :`, `CI :`, `coupure :`, `externe :`). |
@@ -68,6 +68,8 @@ Les commandes les lancent sous leur nom de plugin (`subagent_type: "kalmia:imple
 |---|---|---|
 | `kalmia:implementeur` | Sonnet | Reçoit un numéro d'issue : branche, code, tests, push, PR ; répond en une ligne. Recopie la définition de terminé commune du dépôt dans le corps de la PR (gabarit à trois blocs, relu avant de répondre), ne commite pas les fichiers générés hors portée, met sa branche à jour avec `main` avant de pousser. Ne fusionne ni n'approuve. |
 | `kalmia:reviseur` | Sonnet | Reçoit une PR et son issue : vérifie les critères contre le diff, poste un commentaire avec le marqueur `<!-- verdict-reviseur: approuvé\|refusé sha=… -->` ; lecture seule. |
+
+La garde de fusion ne lit que le marqueur de `kalmia:reviseur`. La revue Claude en CI (`claude-review.yml`, installée par `/kalmia:installer-vagues`) est une revue indépendante de plus, pour toutes les PR, sans ce marqueur.
 | `kalmia:release-mecanique` | Sonnet | Tâches mécaniques de `/kalmia:release` (tests, notes, tag) par `scripts/release.py`. |
 
 #### Accès au web
@@ -98,7 +100,9 @@ Le plugin ne contient **aucune donnée de projet**. Commandes et hooks lisent et
 |---|---|---|
 | `.claude/journal-vagues.md` | journal, `budget:` (10 au départ) et `estimations:` | `/kalmia:vague`, `/kalmia:planifier` |
 | `CLAUDE.md`, section « Règles de planification » (ou « Planification ») | règles, budget de départ, commandes de vérification | `/kalmia:planifier`, agents |
-| `.claude/verification-implementeur` | commande de vérification rapide (1ʳᵉ ligne utile) ; variable `VERIFICATION_IMPLEMENTEUR` prioritaire | contrôle de fin de l'implémenteur |
+| `CLAUDE.md` (ou `AGENTS.md`), section « Définition de terminé commune » | cases recopiées dans chaque PR, liste de contrôle de revue, conditions de fusion | `kalmia:implementeur`, `kalmia:reviseur`, revue Claude |
+| `.github/pull_request_template.md` | gabarit de PR (mêmes blocs que l'implémenteur) | GitHub |
+| `.claude/verification-implementeur` | commande de vérification rapide (1ʳᵉ ligne utile) ; variable `VERIFICATION_IMPLEMENTEUR` prioritaire | contrôle de fin de l'implémenteur ; lu aussi par la CI de base (`ci.yml`) |
 | `.claude/tests-complets` | suite de tests complète (1ʳᵉ ligne utile) ; variable `RELEASE_TEST_CMD` prioritaire | `/kalmia:release` (`release.py tests` et `tag`) |
 | `.github/ISSUE_TEMPLATE/tache.md` | modèle d'issue | `/kalmia:planifier`, `/kalmia:release` |
 | hooks propres (lint, gardes d'autres agents) | `.claude/settings.json` du projet | Claude Code |
@@ -144,7 +148,8 @@ plugins/kalmia/
 ├── commands/      vague.md, planifier.md, release.md, installer-vagues.md, preparer-issue.md
 ├── hooks/         hooks.json, garde-agents-vague.py, garde-fusion.py, implementeur-stop-check.py, etat_arbre.py
 ├── scripts/       release.py
-└── modeles/       tache.md, journal-vagues.md, sequence-vagues.md, regles-planification.md, verification-implementeur, tests-complets
+└── modeles/       tache.md, journal-vagues.md, sequence-vagues.md, regles-planification.md, verification-implementeur, tests-complets, regles-communes.md, pull_request_template.md, adr-gabarit.md,
+                  verifier-conventions.sh, pre-commit-config.yaml, conventions.yml, ci.yml, dependabot.yml, claude-review.yml
 ```
 
 Tests (Python 3, sans dépendance ; aucun appel réseau, dépôts git jetables) :

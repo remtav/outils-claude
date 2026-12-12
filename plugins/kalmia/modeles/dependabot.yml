@@ -1,0 +1,18 @@
+# Mises à jour de dépendances (modèle du plugin kalmia, /kalmia:installer-vagues). Chaque PR ouverte passe par la
+# CI, la revue et les conditions de fusion du projet comme les autres.
+# Mensuel : versions mineures et correctifs groupés en une PR par écosystème ; une version majeure arrive seule.
+# Pas de rebase automatique (rebase-strategy: disabled) : une PR en conflit se relance par `@dependabot rebase`.
+version: 2
+updates:
+{{ECOSYSTEMES}}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    rebase-strategy: disabled
+    labels: [dependances]
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]

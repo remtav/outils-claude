@@ -131,9 +131,12 @@ class Composants(unittest.TestCase):
 
     def test_modeles_de_l_installateur(self):
         text = read(os.path.join(PLUGIN, "commands", "installer-vagues.md"))
+        sans_accents = ("regles-planification.md", "regles-communes.md")
         for model in ("tache.md", "journal-vagues.md", "verification-implementeur", "tests-complets",
-                      "regles-planification.md"):
-            self.assertIn(f"`{model}`" if model != "regles-planification.md" else model, text)
+                      "regles-planification.md", "regles-communes.md", "pull_request_template.md",
+                      "adr-gabarit.md", "verifier-conventions.sh", "conventions.yml", "pre-commit-config.yaml",
+                      "ci.yml", "dependabot.yml", "claude-review.yml"):
+            self.assertIn(f"`{model}`" if model not in sans_accents else model, text)
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "modeles", model)), model)
 
 
@@ -275,6 +278,40 @@ class AucuneDonneeDeProjet(unittest.TestCase):
         for name in ("journal-vagues.md", "verification-implementeur", "tests-complets", "settings.json", "CLAUDE.md"):
             found = [f for f in plugin_files(f"**/{name}") if "/modeles/" not in f]
             self.assertEqual(found, [], name)
+
+
+class ReglesCommunes(unittest.TestCase):
+    """Règles communes et gabarits de PR et d'ADR installés par /kalmia:installer-vagues (issue #28)."""
+
+    def test_sections_dans_l_ordre(self):
+        text = read(os.path.join(PLUGIN, "modeles", "regles-communes.md"))
+        self.assertEqual(re.findall(r"(?m)^## (.+)$", text),
+                         ["Règles communes", "Définition de terminé commune", "Liste de contrôle de revue",
+                          "Conditions de fusion", "Si bloqué"])
+
+    def test_renvois(self):
+        text = read(os.path.join(PLUGIN, "modeles", "regles-communes.md"))
+        for mot in (".claude/approbation-humaine", ".claude/verification-implementeur", "docs/adr/0000-gabarit.md",
+                    "à-préciser"):
+            self.assertIn(mot, text)
+
+    def test_gabarit_pr_reprend_les_blocs_de_l_implementeur(self):
+        text = read(os.path.join(PLUGIN, "modeles", "pull_request_template.md"))
+        for mot in ("Closes #", "## Critères d'acceptation", "## Définition de terminé commune",
+                    "## Vérifications lancées"):
+            self.assertIn(mot, text)
+        dod = text.split("## Définition de terminé commune\n", 1)[1].split("\n## ", 1)[0]
+        self.assertNotIn("- [ ]", dod)
+
+    def test_gabarit_adr(self):
+        text = read(os.path.join(PLUGIN, "modeles", "adr-gabarit.md"))
+        for mot in ("Statut", "## Contexte", "## Options considérées", "## Décision", "## Conséquences"):
+            self.assertIn(mot, text)
+
+    def test_installateur_choisit_le_fichier_cible(self):
+        text = read(os.path.join(PLUGIN, "commands", "installer-vagues.md"))
+        for mot in ("regles-communes.md", "@AGENTS.md", "## Définition de terminé commune"):
+            self.assertIn(mot, text)
 
 
 if __name__ == "__main__":
