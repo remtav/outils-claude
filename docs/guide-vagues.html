@@ -98,7 +98,7 @@ footer{padding-top:16px;padding-bottom:32px;color:var(--discret);font-size:.9rem
    (→ l’une après l’autre, fichiers communs ; ‖ en parallèle)</code></pre>
   </li>
   <li><b>3. <code>/kalmia:vague N</code> : lancer une vague</b>
-    <strong>Aucune intervention humaine</strong> : tout a été réglé à l’étape 2. Un sous-agent (Sonnet) implémente chaque issue <code>prête</code> : les issues qui touchent les mêmes fichiers passent l’une après l’autre (chacune repart d’un <code>main</code> qui a déjà fusionné la précédente), les autres en parallèle, trois sous-agents au plus en même temps (une issue sans <code>prête</code> est notée « bloquée : non préparée » et aucun sous-agent n’est lancé pour elle), un autre révise chaque PR, puis la session principale fusionne ce qui est vert et approuvé.
+    <strong>Aucune intervention humaine</strong> : tout a été réglé à l’étape 2. Un sous-agent (Sonnet) implémente chaque issue <code>prête</code> : les issues qui touchent les mêmes fichiers passent l’une après l’autre (chacune repart d’un <code>main</code> qui a déjà fusionné la précédente), les autres en parallèle, trois sous-agents au plus en même temps (une issue sans <code>prête</code> est notée « bloquée : non préparée » et aucun sous-agent n’est lancé pour elle), un autre révise chaque PR, puis la session principale fusionne ce qui est vert et approuvé. La vague ne se ferme jamais tant qu’une action reste possible sans humain, et chaque mise à jour est présentée en tableau (issue, PR, état, sujet).
     <pre><code>/kalmia:vague 3</code></pre>
     <em>Ce qu’on obtient :</em> un résumé final.
     <pre><code>Vague 3 — 8/10 points

@@ -105,15 +105,40 @@ Seule cette session principale fusionne : le garde `garde-agents-vague.py` du pl
 
 Les autres PR ouvertes de la vague peuvent maintenant être en conflit avec `main`. Pour chacune : tente une mise à jour de la branche (`mcp__github__update_pull_request_branch`, ou `gh pr update-branch <n>`). Si la mise à jour échoue, laisse la PR ouverte et signale-la « conflit après fusion ». Une PR mise à jour a un nouveau commit : refais l'étape 3 pour elle (CI puis nouvelle révision).
 
+## 4 bis. Ne jamais fermer tant qu'une action autonome existe
+
+Avant l'étape 5, **réévalue** l'état de chaque issue et PR de la vague (GitHub seulement) et **boucle** (étapes 2 à 4) tant qu'au moins une action est possible **sans intervention humaine**, par exemple :
+- PR dont la CI était « en attente » après les 30 minutes : relis-la (toujours espacé) ;
+- PR à mettre à jour après une fusion, puis nouvelle CI et révision ;
+- PR empilée dont la base vient d'être fusionnée : repasse-la sur `main`, refais l'étape 3 ;
+- issue non lancée dont une dépendance vient d'être fusionnée, ou issue de « Fin de vague » dont les précédentes sont terminées ;
+- PR refusée par le réviseur ou à CI échouée que l'implémenteur peut encore corriger (un nouveau passage de l'implémenteur sur sa branche), sans répéter indéfiniment : au plus **2 passages** de correction par PR.
+
+La vague ne se ferme que lorsque **toutes** les issues sont terminées ou ne dépendent plus que d'un humain (`humain :`), d'un service (`externe :`) ou d'une coupure (`coupure :`, panne systémique), ou que les corrections autorisées sont épuisées. Une vague qui s'arrête pour une de ces raisons le dit au résumé (`Fermée : plus rien d'autonome` ou `Vague suspendue : …`) ; elle n'est jamais fermée « par défaut » ou par lassitude.
+
+## Présentation des mises à jour
+
+Chaque mise à jour que tu donnes pendant la vague (après un lancement, une fusion, une révision, une attente de CI, une relance) est **un tableau**, jamais un paragraphe :
+
+| Issue | PR | État | Sujet |
+|---|---|---|---|
+| #12 | #34 | fusionnée | titre de l'issue |
+| #13 | #35 | CI en attente | … |
+| #14 | — | bloquée (dépendance : #12) | … |
+
+Colonnes de base : issue, PR, état, sujet (titre de l'issue). Adapte-les au besoin (taille, catégorie et raison, SHA de tête, action attendue pour les lignes `humain :`). Une ligne par issue de la vague.
+
 ## 5. Résumé final (court)
 
 ```
 Vague N — <points complétés>/<points prévus> points
-Fusionnées : #<pr> (issue #<i>), …
-Ouvertes : #<pr> — <raison>, …
-Bloquées : #<issue> — <raison>, …
+| Issue | PR | État | Sujet |
+|---|---|---|---|
+| #<i> | #<pr> ou — | fusionnée, ouverte (<raison>), bloquée (<raison>) | <titre> |
 À décider par un humain : #<pr> — <ce qui est attendu : approbation (fichier ou règle), décision, entente>, …
 ```
+
+Le tableau remplace les anciennes listes « Fusionnées / Ouvertes / Bloquées » (une ligne par issue de la vague).
 
 « À décider par un humain » regroupe toutes les PR dont la raison est `humain :` (une ligne chacune, avec l'action attendue), pour que la personne responsable n'ait pas à relire le journal. Omets la ligne s'il n'y en a pas.
 
