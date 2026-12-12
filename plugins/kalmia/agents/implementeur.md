@@ -54,7 +54,7 @@ Tu travailles dans **ton propre arbre git** (lancé avec `isolation: "worktree"`
    - [ ] CI verte — en attente
    - [ ] Revue Approuvé — en attente
 
-   ## Vérifications lancées
+   ## Preuves
    - `<commande>` → <résultat>
 
    Reste ouvert / décisions manquantes : <…>

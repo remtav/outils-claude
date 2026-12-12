@@ -6,22 +6,29 @@ Closes #
 
 ## Critères d'acceptation
 
-<!-- Recopier les critères de l'issue ; cocher seulement ce qui est prouvé, preuve à côté. -->
+<!-- Recopier ceux de l'issue ; cocher seulement ce qui est prouvé, preuve à côté. -->
 
 - [ ]
 
 ## Définition de terminé commune
 
-<!-- Recopier la section du même nom de CLAUDE.md / AGENTS.md, ne pas la réécrire ici. -->
+<!-- Remplacer par la section du même nom de CLAUDE.md / AGENTS.md si le projet en a une. -->
 
-## Vérifications lancées
+- [ ] Vérification rapide et CI vertes
+- [ ] Tests ajoutés ou mis à jour
+- [ ] Aucun secret ; dépendances nouvelles justifiées
+- [ ] ADR pour toute décision technique (ou « aucune décision »)
+- [ ] Documentation à jour
+- [ ] Fichier protégé touché : approbation humaine demandée (ou « sans objet »)
+
+## Preuves
 
 <!-- Commandes lancées et leur résultat. -->
 
-## Décisions à prendre
+## Décisions pour l'humain
 
 <!-- Hypothèses faites et questions à trancher, ou « aucune ». -->
 
 ## Revue
 
-<!-- Rempli par le réviseur indépendant : Verdict : <Approuvé | Changements demandés>, commit `<sha>`. -->
+<!-- Rempli par le réviseur : Verdict : <Approuvé | Changements demandés>, commit `<sha>`. -->
