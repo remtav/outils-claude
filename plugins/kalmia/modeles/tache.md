@@ -1,6 +1,6 @@
 ---
 name: Tâche
-about: Une unité de travail implémentable seule, préparée (/kalmia:preparer-issue, étiquette prête) pour une vague (/kalmia:vague)
+about: Une unité de travail implémentable seule, préparée (/kalmia:issue, étiquette prête) pour une vague (/kalmia:go)
 labels: []
 ---
 

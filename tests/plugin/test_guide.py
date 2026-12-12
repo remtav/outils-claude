@@ -77,7 +77,7 @@ class Guide(unittest.TestCase):
         self.assertNotIn("url(", self.texte)
 
     def test_guide_decrit_preparer_puis_vague(self):
-        self.assertIn("/kalmia:preparer-issue", self.texte)
+        self.assertIn("/kalmia:issue", self.texte)
         for mot in ("Opus", "Sonnet", "<code>prête</code>", "<code>à-préciser</code>"):
             self.assertIn(mot, self.texte)
 

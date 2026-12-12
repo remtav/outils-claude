@@ -110,7 +110,7 @@ class Composants(unittest.TestCase):
 
     def test_commandes_ont_une_description(self):
         names = [os.path.basename(p)[:-3] for p in plugin_files("commands/*.md")]
-        self.assertEqual(sorted(names), ["installer-vagues", "planifier", "preparer-issue", "release", "update", "vague"])
+        self.assertEqual(sorted(names), ["go", "installer-vagues", "issue", "plan", "release", "update"])
         for path in plugin_files("commands/*.md"):
             self.assertRegex(frontmatter(path), r"(?m)^description: \S", path)
 
@@ -141,18 +141,18 @@ class Composants(unittest.TestCase):
 
 
 class PreparerIssue(unittest.TestCase):
-    """Étape « préparer (Opus) → vague (Sonnet) » : commande, modèle d'issue enrichi, garde-fou de /vague."""
+    """Étape « préparer (Opus) → vague (Sonnet) » : commande, modèle d'issue enrichi, garde-fou de /go."""
 
     SECTIONS = ["Plan d'implémentation", "Tests à écrire d'abord", "Commandes de vérification",
                 "Hors portée et pièges", "Exemples à imiter", "Questions ouvertes"]
 
     def test_commande_sur_opus(self):
-        path = os.path.join(PLUGIN, "commands", "preparer-issue.md")
+        path = os.path.join(PLUGIN, "commands", "issue.md")
         self.assertTrue(os.path.isfile(path))
         self.assertRegex(frontmatter(path), r"(?m)^model: opus$")
 
     def test_planifier_sur_opus_sans_mention_de_fable(self):
-        path = os.path.join(PLUGIN, "commands", "planifier.md")
+        path = os.path.join(PLUGIN, "commands", "plan.md")
         self.assertRegex(frontmatter(path), r"(?m)^model: opus$")
         self.assertIn("Prévue pour Opus.", read(path))
         self.assertNotRegex(read(path), r"(?i)fable")
@@ -163,7 +163,7 @@ class PreparerIssue(unittest.TestCase):
         self.assertNotRegex(read(path), r"(?i)fable")
 
     def test_planifier_borne_le_budget_a_50(self):
-        text = read(os.path.join(PLUGIN, "commands", "planifier.md"))
+        text = read(os.path.join(PLUGIN, "commands", "plan.md"))
         self.assertIn("**4 à 50 points**", text)
 
     def test_modele_a_les_six_sections_dans_l_ordre(self):
@@ -180,12 +180,12 @@ class PreparerIssue(unittest.TestCase):
             self.assertIn("implémenteur", corps, section)
 
     def test_vague_saute_les_issues_sans_etiquette_prete(self):
-        text = read(os.path.join(PLUGIN, "commands", "vague.md"))
+        text = read(os.path.join(PLUGIN, "commands", "go.md"))
         self.assertIn("`prête`", text)
-        self.assertIn("non préparée (lancer /kalmia:preparer-issue #", text)
+        self.assertIn("non préparée (lancer /kalmia:issue #", text)
 
     def test_planifier_et_release_utilisent_le_modele_enrichi(self):
-        for name in ("planifier", "release"):
+        for name in ("plan", "release"):
             text = read(os.path.join(PLUGIN, "commands", f"{name}.md"))
             for section in self.SECTIONS:
                 self.assertIn(section, text, name)
@@ -193,7 +193,7 @@ class PreparerIssue(unittest.TestCase):
             self.assertIn("`à-préciser`", text, name)
 
     def test_preparer_issue_ne_pose_pas_vague_n(self):
-        text = read(os.path.join(PLUGIN, "commands", "preparer-issue.md"))
+        text = read(os.path.join(PLUGIN, "commands", "issue.md"))
         for mot in ("`prête`", "`à-préciser`", "brouillon", "#N", "Demande d'origine"):
             self.assertIn(mot, text)
         self.assertRegex(text, r"[Jj]amais .*`vague-N`")
@@ -213,7 +213,7 @@ class PreparerIssue(unittest.TestCase):
 
 
 class IssueDeSequence(unittest.TestCase):
-    """/kalmia:planifier crée l'issue de séquence ; /kalmia:vague la suit, avec repli sur les chaînes calculées."""
+    """/kalmia:plan crée l'issue de séquence ; /kalmia:go la suit, avec repli sur les chaînes calculées."""
 
     def test_modele_existe_avec_les_sous_titres_lus_par_vague(self):
         text = read(os.path.join(PLUGIN, "modeles", "sequence-vagues.md"))
@@ -222,16 +222,16 @@ class IssueDeSequence(unittest.TestCase):
             self.assertIn(mot, text)
 
     def test_planifier_cree_l_issue_de_sequence(self):
-        text = read(os.path.join(PLUGIN, "commands", "planifier.md"))
+        text = read(os.path.join(PLUGIN, "commands", "plan.md"))
         self.assertIn("${CLAUDE_PLUGIN_ROOT}/modeles/sequence-vagues.md", text)
         self.assertIn("étiquette `séquence`", text)
         self.assertIn("Séquence : #x", text)
-        self.assertIn("Prêt : /kalmia:vague N (séquence #x)", text)
+        self.assertIn("Prêt : /kalmia:go N (séquence #x)", text)
         self.assertIn("En `lecture-seule`, affiche le corps de l'issue de séquence sans la créer.", text)
         self.assertIn("issues étiquetées `séquence`", text)  # calcul de M
 
     def test_vague_suit_la_sequence_avec_repli(self):
-        text = read(os.path.join(PLUGIN, "commands", "vague.md"))
+        text = read(os.path.join(PLUGIN, "commands", "go.md"))
         self.assertIn("${CLAUDE_PLUGIN_ROOT}/modeles/sequence-vagues.md", text)
         self.assertIn("**Former les chaînes avec une issue de séquence.**", text)
         self.assertIn("**Former les chaînes sans issue de séquence.**", text)
@@ -322,14 +322,14 @@ class TestCommandeUpdate(unittest.TestCase):
         text = read(os.path.join(PLUGIN, "commands", "update.md"))
         self.assertIn("| Issue | PR | État | Sujet |", text)
         self.assertIn("aucune écriture", text.lower())
-        self.assertIn("/kalmia:update", read(os.path.join(PLUGIN, "commands", "vague.md")))
+        self.assertIn("/kalmia:update", read(os.path.join(PLUGIN, "commands", "go.md")))
 
 
 class TestVagueNeFermePasTantQuIlResteDuTravail(unittest.TestCase):
-    """/kalmia:vague boucle tant qu'une action autonome existe ; mises à jour en tableau."""
+    """/kalmia:go boucle tant qu'une action autonome existe ; mises à jour en tableau."""
 
     def test_boucle_avant_fermeture_et_tableau(self):
-        text = read(os.path.join(PLUGIN, "commands", "vague.md"))
+        text = read(os.path.join(PLUGIN, "commands", "go.md"))
         self.assertIn("Ne jamais fermer tant qu'une action autonome existe", text)
         self.assertIn("| Issue | PR | État | Sujet |", text)
         self.assertLess(text.index("## 4 bis."), text.index("## 5. Résumé final"))
