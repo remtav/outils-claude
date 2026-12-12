@@ -10,7 +10,7 @@ Accès GitHub : outils MCP GitHub (`mcp__github__*`) ; `gh` en alternative. Le d
 ## 1. Quelle vague
 
 - `N` ou `vague-N` → l'étiquette `vague-N`.
-- Rien → la dernière vague non fermée du journal `.claude/journal-vagues.md` tel qu'il est sur `main` (`git fetch -q origin main && git show origin/main:.claude/journal-vagues.md`) ; définition à l'étape 0 de `/kalmia:go`. Aucune : réponds `Aucune vague non fermée` et arrête-toi.
+- Rien → la dernière vague non fermée du journal `.claude/journal-vagues.md` tel qu'il est sur `main` (`git fetch -q origin main && git show origin/main:.claude/journal-vagues.md`) ; définition à l'étape 0 de `/kalmia:vague`. Aucune : réponds `Aucune vague non fermée` et arrête-toi.
 - Autre chose → `Usage : /kalmia:update [N | vague-N]`.
 
 ## 2. État

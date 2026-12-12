@@ -1,10 +1,10 @@
 # Journal des vagues
 
-Mémoire des commandes `/kalmia:go` et `/kalmia:plan` (plugin kalmia). `/kalmia:go` ajoute des lignes ; `/kalmia:plan` les lit et met à jour les **réglages**. Personne d'autre n'écrit ici, sauf l'utilisateur pour remplir le champ `utilisation`.
+Mémoire des commandes `/kalmia:vague` et `/kalmia:plan` (plugin kalmia). `/kalmia:vague` ajoute des lignes ; `/kalmia:plan` les lit et met à jour les **réglages**. Personne d'autre n'écrit ici, sauf l'utilisateur pour remplir le champ `utilisation`.
 
 ## Réglages
 
-Lus par `/kalmia:go` et `/kalmia:plan`. C'est le **seul** endroit où le budget courant est noté ; seul `/kalmia:plan` le modifie. Budget de départ : 10 points.
+Lus par `/kalmia:vague` et `/kalmia:plan`. C'est le **seul** endroit où le budget courant est noté ; seul `/kalmia:plan` le modifie. Budget de départ : 10 points.
 
 budget: 10
 estimations: aucune
@@ -35,6 +35,6 @@ Une ligne par événement, ajoutée **à la fin** du fichier (jamais de modifica
 - **durée** : temps écoulé de la session ; informative.
 - **utilisation** : l'orchestrateur écrit `utilisation: __ %` ; l'utilisateur remplace `__` par le pourcentage d'utilisation affiché dans l'app Claude à la fin de la vague (facultatif). `/kalmia:plan` s'en sert pour ajuster le budget.
 
-Le journal est commité directement sur `main` par la session principale de `/kalmia:go` (voir « Écrire une ligne au journal » dans la commande `go` du plugin kalmia). Il est sous `.claude/`, en principe hors des chemins de la CI du projet : ses commits ne devraient déclencher aucune CI.
+Le journal est commité directement sur `main` par la session principale de `/kalmia:vague` (voir « Écrire une ligne au journal » dans la commande `vague` du plugin kalmia). Il est sous `.claude/`, en principe hors des chemins de la CI du projet : ses commits ne devraient déclencher aucune CI.
 
 ## Événements

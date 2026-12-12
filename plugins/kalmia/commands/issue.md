@@ -44,7 +44,7 @@ Au format du modèle enrichi, sections dans cet ordre : Contexte, Fichiers proba
 
 - **Idée** : crée l'issue (`mcp__github__issue_write`, méthode `create`) ; si tu as scindé, crée-les dans l'ordre des dépendances pour pouvoir citer les numéros.
 - **`#N`** : remplace le corps (`mcp__github__issue_write`, méthode `update`) par l'issue enrichie, en gardant le texte d'origine **tel quel** sous une section finale `## Demande d'origine`. Ne ferme rien et ne retire aucune étiquette autre que `à-préciser` / `prête` (l'une remplace l'autre).
-- **Étiquettes** : `taille-1`, `taille-2` ou `taille-4`, plus `prête` (toutes les sections remplies, « Questions ouvertes » vide) **ou** `à-préciser`. Crée les étiquettes `prête` et `à-préciser` si elles n'existent pas (MCP, sinon `gh label create prête --description "Issue préparée : /kalmia:go peut la lancer" --force`, de même pour `à-préciser`). Jamais `vague-N`.
+- **Étiquettes** : `taille-1`, `taille-2` ou `taille-4`, plus `prête` (toutes les sections remplies, « Questions ouvertes » vide) **ou** `à-préciser`. Crée les étiquettes `prête` et `à-préciser` si elles n'existent pas (MCP, sinon `gh label create prête --description "Issue préparée : /kalmia:vague peut la lancer" --force`, de même pour `à-préciser`). Jamais `vague-N`.
 
 Avec `brouillon` : affiche chaque issue complète (titre, corps, étiquettes qu'elle recevrait) et **n'écris rien**.
 
