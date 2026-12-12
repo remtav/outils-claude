@@ -126,7 +126,7 @@ Chaque mise à jour que tu donnes pendant la vague (après un lancement, une fus
 | #13 | #35 | CI en attente | … |
 | #14 | — | bloquée (dépendance : #12) | … |
 
-Colonnes de base : issue, PR, état, sujet (titre de l'issue). Adapte-les au besoin (taille, catégorie et raison, SHA de tête, action attendue pour les lignes `humain :`). Une ligne par issue de la vague.
+Colonnes de base : issue, PR, état, sujet (titre de l'issue). Adapte-les au besoin (taille, catégorie et raison, SHA de tête, action attendue pour les lignes `humain :`). Une ligne par issue de la vague. Le même tableau est produit à la demande, sans rien écrire, par `/kalmia:update [N]` : l'utilisateur le lance pour suivre une vague sans la relancer.
 
 ## 5. Résumé final (court)
 
