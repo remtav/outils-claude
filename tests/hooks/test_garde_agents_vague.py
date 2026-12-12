@@ -123,7 +123,7 @@ class Implementeur(NewAgentsCommon):
 
     def test_write_anywhere_allowed(self):
         for agent in ("implementeur", "kalmia:implementeur"):
-            self.assertAllowed(agent, write(".claude/commands/go.md"))
+            self.assertAllowed(agent, write(".claude/commands/vague.md"))
             self.assertAllowed(agent, write("templates/projet/README.md"))
 
     def test_mcp_write_branch_allowed(self):

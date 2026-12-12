@@ -16,7 +16,7 @@ Accès GitHub : outils MCP GitHub (`mcp__github__*`) ; `gh` en alternative s'il 
   - **Fichier absent ou aucune vague non fermée : réponds exactement `Rien à reprendre` et arrête-toi**, sans aucun autre appel (ni GitHub, ni sous-agent, ni écriture).
   - **Vague encore active** : si la dernière ligne de cette vague (tous événements confondus) date de **moins de 90 minutes** (`date -u`), une autre session y travaille probablement : réponds `Vague N en cours (dernière ligne <heure>) : rien à reprendre` et arrête-toi, sans aucun autre appel.
   - Sinon, lis-y le numéro de vague `N` et continue avec `vague-N` : l'étape 1 la marque `coupée` puis `reprise`.
-- Autre chose ou rien → réponds `Usage : /kalmia:go <N | vague-N | reprise>` et arrête-toi.
+- Autre chose ou rien → réponds `Usage : /kalmia:vague <N | vague-N | reprise>` et arrête-toi.
 
 ## 1. État de la vague (idempotence)
 
@@ -32,7 +32,7 @@ Liste les issues étiquetées `vague-N` (`mcp__github__list_issues` avec `labels
 
 **Garde « prête ».** `/kalmia:plan` ne place dans une vague que des issues `prête` ; cette garde couvre les étiquettes posées à la main. Une issue ouverte de la vague **sans** l'étiquette `prête` n'est jamais confiée à l'implémenteur (une issue qui a déjà une PR ouverte suit sa ligne du tableau). Elle est **bloquée** avec la raison `non préparée (lancer /kalmia:issue #N)` : écris-la au journal (ligne `issue #I | taille T | bloquée | — | non préparée (lancer /kalmia:issue #I)`) et mets-la dans « Bloquées » du résumé. **Aucun sous-agent n'est lancé pour elle.** Les issues déjà ouvertes avant l'introduction de `/kalmia:issue` n'ont pas `prête` : c'est voulu, elles passent d'abord par `/kalmia:issue #N`. Une issue `à-préciser` est dans le même cas (ses « Questions ouvertes » attendent une décision).
 
-Relancer `/kalmia:go N` sur une vague partiellement faite reprend donc là où elle en était, sans refaire les issues terminées.
+Relancer `/kalmia:vague N` sur une vague partiellement faite reprend donc là où elle en était, sans refaire les issues terminées.
 
 **Issue de séquence.** Cherche l'issue **ouverte** étiquetée `séquence` dont le corps contient le titre `## Vague N (` (`mcp__github__list_issues` avec `labels: ["séquence"]`, `state: "open"` ; ou `gh issue list --label séquence --state open`). Elle est écrite par `/kalmia:plan` d'après `${CLAUDE_PLUGIN_ROOT}/modeles/sequence-vagues.md` et fixe ce qui a été validé avec l'utilisateur : ordre des chaînes, parallélisme, fin de vague, approbations données d'avance, conditions de départ. **Tu la suis sans autre consigne** ; tu ne la modifies jamais. Plusieurs issues trouvées : prends la plus récente et signale les autres dans le résumé. Aucune : tout ce qui suit s'applique sans séquence (chaînes calculées à l'étape 2), comme avant.
 - **Conditions de départ** (sous-titre « Conditions de départ » de la section `## Vague N`) : vérifie-les avant toute écriture et tout sous-agent (vague précédente `fermée` au journal, issues citées fermées ou PR fusionnées). Si l'une manque, réponds `Vague N non lancée : <condition manquante> (séquence #x)` et arrête-toi, sans écrire au journal. Une reprise (`reprise`, ou vague déjà `ouverte` ou `coupée` au journal) ne revérifie pas les conditions : la vague a déjà démarré.
@@ -48,7 +48,7 @@ Lis enfin le **budget** dans les réglages du journal (ligne `budget:`, seul end
 
 **Journal** (voir « Écrire une ligne au journal » plus bas) :
 1. Pour chaque vague **non fermée** du journal (définition à l'étape 0), y compris `N`, dont la dernière ligne d'état n'est pas déjà `coupée` : écris `coupée | complétés C/P`, avec `P` et `C` calculés pour cette vague-là comme ici et à l'étape 5 (issues de son étiquette `vague-M`).
-2. Puis, pour `N` : `reprise | prévus P` si `N` était non fermée (cas de `/kalmia:go reprise`, ou d'un `/kalmia:go N` relancé sur une vague coupée), sinon `ouverte | prévus P`. Avec une issue de séquence, ajoute `| séquence #x` à cette ligne.
+2. Puis, pour `N` : `reprise | prévus P` si `N` était non fermée (cas de `/kalmia:vague reprise`, ou d'un `/kalmia:vague N` relancé sur une vague coupée), sinon `ouverte | prévus P`. Avec une issue de séquence, ajoute `| séquence #x` à cette ligne.
 
 ## 2. Implémentation : chaînes en parallèle, issues liées en séquence
 
@@ -150,7 +150,7 @@ Ajoute au résumé, s'il y a lieu : `Séquence : #x` (ou `Séquence : aucune, ch
 1. pour chaque PR de la vague restée ouverte : `issue #I | taille T | ouverte | PR #n | <catégorie> : <raison>` (CI échouée, CI absente, CI en attente, refusée par le réviseur, refusée par le garde de fusion, conflit après fusion, attend l'approbation). **Ne réécris pas** une ligne identique à la **dernière ligne de cette issue** au journal (même PR, même catégorie, même raison) : si rien n'a changé depuis une vague précédente, ne l'écris pas, mais garde-la dans le résumé ;
 2. puis la ligne de fermeture : `fermée | complétés C/P | durée HhMM | utilisation: __ %` (`durée` = temps écoulé depuis la ligne `ouverte` ou `reprise` de cette session, calculé avec `date -u`). Laisse `__` tel quel : l'utilisateur y note le pourcentage d'utilisation affiché dans l'app Claude. Termine le résumé par `Journal : note l'utilisation dans .claude/journal-vagues.md (facultatif).`
 
-Si la session s'arrête avant cette étape (limite atteinte, session fermée), rien n'est écrit : la vague reste non fermée, et le prochain `/kalmia:go reprise` (ou `/kalmia:go N`) la marque `coupée`.
+Si la session s'arrête avant cette étape (limite atteinte, session fermée), rien n'est écrit : la vague reste non fermée, et le prochain `/kalmia:vague reprise` (ou `/kalmia:vague N`) la marque `coupée`.
 
 ## Écrire une ligne au journal
 

@@ -1,16 +1,16 @@
 <!--
 Modèle de l'issue de séquence, créée par /kalmia:plan après la validation du plan (étape 7)
-et suivie par /kalmia:go N sans autre consigne. Une seule issue pour toutes les vagues formées
+et suivie par /kalmia:vague N sans autre consigne. Une seule issue pour toutes les vagues formées
 par une planification ; étiquette `séquence`, jamais `vague-*` ni `taille-*`.
 
-Le format est lu par /kalmia:go : garde les titres `## Vague N (P/B)` et les sous-titres en gras
+Le format est lu par /kalmia:vague : garde les titres `## Vague N (P/B)` et les sous-titres en gras
 tels quels, une issue par ligne de liste, sous la forme `#n (taille)` ou `#n (taille, compte k)`.
 Remplace les <…> ; supprime une sous-section vide (ex. pas de fin de vague) plutôt que de la laisser vide.
 Les commentaires HTML comme celui-ci sont à retirer de l'issue.
 -->
 Séquence d'implémentation des **vagues <N> et <N+1>** (<P>/<B> et <P'>/<B> points), validée lors de `/kalmia:plan` le <date>. Issue de suivi, pas une tâche : elle n'a ni étiquette `vague-*` ni `taille-*`. <Elle remplace #<précédente>.>
 
-**`/kalmia:go <N>` suit cette issue sans autre consigne.**
+**`/kalmia:vague <N>` suit cette issue sans autre consigne.**
 
 - **→** : dans une chaîne, une issue ne démarre qu'après la **fusion** de la précédente (ou sa fin, laissée ouverte ou bloquée).
 - **‖** : les chaînes partent en parallèle.
