@@ -1,0 +1,33 @@
+# Tests du marketplace et du plugin kalmia (README, « Développer ce dépôt ») : Python 3 sans dépendance,
+# aucun appel réseau. Sans CI réussie, le garde de fusion du plugin refuse la fusion. Pas de push sur main.
+name: CI
+
+on:
+  pull_request:
+
+# Un nouveau commit annule la vérification du commit précédent, devenue inutile.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests du plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Les tests des hooks créent des commits dans des dépôts jetables.
+      - name: Identité git
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@example.invalid"
+      - name: Hooks
+        run: python3 -m unittest discover -s tests/hooks
+      - name: Release
+        run: python3 -m unittest discover -s tests/release
+      - name: Structure du plugin
+        run: python3 -m unittest discover -s tests/plugin
