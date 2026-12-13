@@ -16,23 +16,12 @@ L'orchestrateur reste léger en contexte : il délègue chaque issue à un sous-
 
 ### Installer dans un projet
 
-1. Ajouter au fichier `.claude/settings.json` du projet (le créer s'il n'existe pas ; s'il existe, **fusionner** ces clés avec les siennes) :
+1. Copier [`plugins/kalmia/modeles/settings.json`](plugins/kalmia/modeles/settings.json), seule source, dans le fichier `.claude/settings.json` du projet (le créer s'il n'existe pas ; s'il existe, **fusionner** ces clés avec les siennes). Il déclare le marketplace, active le plugin et ajoute un hook de mise à jour.
 
-   ```json
-   {
-     "extraKnownMarketplaces": {
-       "outils-claude": {
-         "source": { "source": "github", "repo": "remtav/outils-claude" },
-         "autoUpdate": true
-       }
-     },
-     "enabledPlugins": {
-       "kalmia@outils-claude": true
-     }
-   }
-   ```
+   - `autoUpdate: true` est nécessaire pour recevoir les modifications du plugin : la mise à jour automatique est désactivée par défaut pour les marketplaces autres que ceux d'Anthropic (voir « Mises à jour »).
+   - Le hook `SessionStart` met à jour le marketplace puis le plugin au démarrage de chaque session. Il ne bloque jamais le démarrage (`; true` : sans réseau, la commande échoue sans bruit) et prend effet à la session suivante. Il est nécessaire en session cloud, où `autoUpdate` ne suffit pas (voir « Mises à jour »).
 
-   `autoUpdate: true` est nécessaire pour recevoir les modifications du plugin : la mise à jour automatique est désactivée par défaut pour les marketplaces autres que ceux d'Anthropic (voir « Mises à jour »).
+   `/kalmia:installer-vagues` crée ce fichier s'il manque, mais il ne peut pas le faire au premier démarrage (le plugin n'est pas encore chargé) : cette étape reste donc nécessaire.
 
 2. Ouvrir une **nouvelle session** sur le projet, accepter le marketplace et le plugin si Claude Code le demande, puis lancer :
 
@@ -124,9 +113,11 @@ Sans vague coupée, la commande répond `Rien à reprendre` et s'arrête aussit�
 
 **Choix : pas de `version` dans `plugin.json`.** Claude Code prend alors le SHA du commit comme version : chaque commit poussé sur `main` de ce dépôt est une nouvelle version, sans rien incrémenter. Avec une `version` figée, les projets resteraient sur elle tant qu'on ne l'incrémente pas.
 
-Côté projet, `autoUpdate: true` (bloc d'installation ci-dessus) fait rafraîchir le marketplace : dans une session interactive, après le premier message, Claude Code attend un délai aléatoire (dix minutes au plus) puis met à jour les plugins sur le disque ; la modification est active à la session suivante. Pour l'avoir tout de suite : `/plugin marketplace update outils-claude`, puis `/reload-skills` ou une nouvelle session.
+Côté projet, `autoUpdate: true` (modèle d'installation ci-dessus) fait rafraîchir le marketplace : dans une session interactive, après le premier message, Claude Code attend un délai aléatoire (dix minutes au plus) puis met à jour les plugins sur le disque ; la modification est active à la session suivante. Pour l'avoir tout de suite : `/plugin marketplace update outils-claude`, puis `/reload-skills` ou une nouvelle session.
 
-### Trois points connus des sessions cloud (Claude Code sur le web)
+En session cloud, ce rafraîchissement n'a pas lieu : `autoUpdate` ne met pas le plugin à jour. Le hook `SessionStart` du modèle s'en charge, à la session suivante.
+
+### Quatre points connus des sessions cloud (Claude Code sur le web)
 
 1. **Accès réseau à GitHub** : l'environnement de la session doit pouvoir joindre GitHub pour récupérer le marketplace (dépôt public `remtav/outils-claude`). Sinon, le plugin n'est pas chargé : ni commandes `/kalmia:*`, ni agents, ni garde-fous.
 2. **Plugin pas encore actif dans la première session** : un plugin récemment ajouté peut ne pas être chargé tout de suite. Essayer `/reload-skills`, ou ouvrir une nouvelle session. Le marketplace déclaré dans `.claude/settings.json` ne s'applique qu'une fois le dossier du projet approuvé (« trust »).
@@ -139,6 +130,7 @@ Côté projet, `autoUpdate: true` (bloc d'installation ci-dessus) fait rafraîch
    ```
 
    (le `git checkout` remet `.claude/settings.json` tel quel : l'installation le réordonne). `claude plugin list` doit alors afficher `kalmia@outils-claude` à l'état `enabled`. GitHub reste joignable ; seule l'installation au démarrage manque.
+4. **Pas de mise à jour automatique** : `autoUpdate` ne met pas le plugin à jour en session cloud (un projet peut rester sur un ancien SHA). Le hook `SessionStart` de [`plugins/kalmia/modeles/settings.json`](plugins/kalmia/modeles/settings.json) met à jour le marketplace puis le plugin à chaque démarrage ; la mise à jour est active à la session suivante.
 
 ## Développer ce dépôt
 
@@ -149,7 +141,7 @@ plugins/kalmia/
 ├── commands/      vague.md, plan.md, release.md, installer-vagues.md, issue.md, update.md
 ├── hooks/         hooks.json, garde-agents-vague.py, garde-fusion.py, implementeur-stop-check.py, etat_arbre.py
 ├── scripts/       release.py
-└── modeles/       tache.md, journal-vagues.md, sequence-vagues.md, regles-planification.md, verification-implementeur, tests-complets, regles-communes.md, pull_request_template.md, adr-gabarit.md,
+└── modeles/       settings.json, tache.md, journal-vagues.md, sequence-vagues.md, regles-planification.md, verification-implementeur, tests-complets, regles-communes.md, pull_request_template.md, adr-gabarit.md,
                   verifier-conventions.sh, pre-commit-config.yaml, conventions.yml, ci.yml, dependabot.yml, claude-review.yml
 ```
 

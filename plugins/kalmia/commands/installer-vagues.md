@@ -1,5 +1,5 @@
 ---
-description: Prépare le projet courant pour la mécanique des vagues (plugin kalmia) - modèle d'issue, journal, règles communes et de planification dans CLAUDE.md, commandes de vérification, CI de conventions, CI de base, Dependabot, revue Claude en CI, gabarits de PR et d'ADR, étiquettes taille-*, prête et à-préciser. Idempotent - n'écrase jamais un fichier existant. Argument facultatif - la commande de vérification rapide.
+description: Prépare le projet courant pour la mécanique des vagues (plugin kalmia) - modèle d'issue, journal, règles communes et de planification dans CLAUDE.md, commandes de vérification, CI de conventions, CI de base, Dependabot, revue Claude en CI, gabarits de PR et d'ADR, réglages Claude Code (marketplace, plugin, mise à jour au démarrage), étiquettes taille-*, prête et à-préciser. Idempotent - n'écrase jamais un fichier existant. Argument facultatif - la commande de vérification rapide.
 argument-hint: "[commande de vérification]"
 ---
 
@@ -24,6 +24,7 @@ Détermine deux commandes, dans cet ordre de priorité :
 
 | Fichier du projet | Modèle | Remplacement |
 |---|---|---|
+| `.claude/settings.json` | `settings.json` | — (si le fichier existe : ne pas le modifier ; comparer ses clés à celles du modèle, voir le résumé) |
 | `.github/ISSUE_TEMPLATE/tache.md` | `tache.md` | — |
 | `.claude/journal-vagues.md` | `journal-vagues.md` (réglages, format, aucune vague) | — |
 | `.claude/verification-implementeur` | `verification-implementeur` | `{{VERIFICATION}}` → vérification rapide |
@@ -40,6 +41,8 @@ Détermine deux commandes, dans cet ordre de priorité :
 | `.github/workflows/claude-review.yml` | `claude-review.yml` | — |
 
 Pour chacun : s'il existe, « déjà en place » ; sinon, lis le modèle (`${CLAUDE_PLUGIN_ROOT}/modeles/<modèle>`), fais le remplacement, et écris le fichier (crée les dossiers au besoin).
+
+Si `.claude/settings.json` existe, lis ses clés `extraKnownMarketplaces.outils-claude`, `enabledPlugins["kalmia@outils-claude"]` et `hooks.SessionStart` (une commande qui contient `plugin update kalmia@outils-claude`). Chacune qui manque est notée « à fusionner » : la personne la recopie depuis le modèle, ou laisse Claude le faire si elle le demande.
 
 Workflows déjà présents : si un workflow de `.github/workflows/` lance déjà gitleaks ou vérifie les messages de commit, ne crée pas `conventions.yml` ; si un workflow déclenché par `pull_request` lance déjà la vérification ou les tests du projet, ne crée pas `ci.yml`. Note-les « remplacé par <fichier> » dans le résumé. Ces workflows sont installés par défaut : la personne supprime avant de commiter ceux qu'elle ne veut pas.
 
@@ -73,6 +76,7 @@ Crée les étiquettes `taille-1`, `taille-2`, `taille-4`, `approbation-humaine` 
 Vagues installées dans <owner/repo ou dossier>
 Créés : <fichiers>
 Déjà en place : <fichiers>
+Réglages : .claude/settings.json créé|déjà en place (à fusionner : <clés>)
 CLAUDE.md : section ajoutée|créé|déjà en place
 Règles communes : section ajoutée|déjà en place (<fichier>)
 Gabarits : pull_request_template.md, docs/adr/0000-gabarit.md créés|déjà en place

@@ -135,7 +135,7 @@ class Composants(unittest.TestCase):
         for model in ("tache.md", "journal-vagues.md", "verification-implementeur", "tests-complets",
                       "regles-planification.md", "regles-communes.md", "pull_request_template.md",
                       "adr-gabarit.md", "verifier-conventions.sh", "conventions.yml", "pre-commit-config.yaml",
-                      "ci.yml", "dependabot.yml", "claude-review.yml"):
+                      "ci.yml", "dependabot.yml", "claude-review.yml", "settings.json"):
             self.assertIn(f"`{model}`" if model not in sans_accents else model, text)
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "modeles", model)), model)
 
@@ -242,6 +242,52 @@ class IssueDeSequence(unittest.TestCase):
     def test_journal_cite_la_sequence(self):
         text = read(os.path.join(PLUGIN, "modeles", "journal-vagues.md"))
         self.assertIn("séquence #x", text)
+
+
+class ModeleDeReglages(unittest.TestCase):
+    """Modèle .claude/settings.json pour les projets (mise à jour du plugin au démarrage)."""
+
+    def reglages(self):
+        return load(PLUGIN, "modeles", "settings.json")
+
+    def test_json_et_cles(self):
+        data = self.reglages()
+        self.assertEqual(set(data), {"extraKnownMarketplaces", "enabledPlugins", "hooks"})
+        marketplace = data["extraKnownMarketplaces"]["outils-claude"]
+        self.assertEqual(marketplace["source"], {"source": "github", "repo": "remtav/outils-claude"})
+        self.assertIs(marketplace["autoUpdate"], True)
+        self.assertIs(data["enabledPlugins"]["kalmia@outils-claude"], True)
+
+    def test_hook_de_mise_a_jour(self):
+        hooks = self.reglages()["hooks"]
+        self.assertEqual(set(hooks), {"SessionStart"})
+        commandes = [h for groupe in hooks["SessionStart"] for h in groupe["hooks"]]
+        self.assertEqual(len(commandes), 1)
+        hook = commandes[0]
+        self.assertEqual(hook["type"], "command")
+        cmd = hook["command"]
+        avant = "claude plugin marketplace update outils-claude"
+        apres = "claude plugin update kalmia@outils-claude -s project"
+        self.assertIn(avant, cmd)
+        self.assertIn(apres, cmd)
+        self.assertLess(cmd.index(avant), cmd.index(apres))
+        self.assertTrue(cmd.endswith("; true"))
+        self.assertIsInstance(hook["timeout"], int)
+        self.assertTrue(1 <= hook["timeout"] <= 300)
+
+    def test_pas_de_repere(self):
+        self.assertNotIn("{{", read(os.path.join(PLUGIN, "modeles", "settings.json")))
+
+    def test_readme_renvoie_au_modele(self):
+        text = read(os.path.join(ROOT, "README.md"))
+        self.assertIn("plugins/kalmia/modeles/settings.json", text)
+        self.assertNotIn('"enabledPlugins"', text)
+
+    def test_meme_marketplace_que_le_manifeste(self):
+        nom = load(ROOT, ".claude-plugin", "marketplace.json")["name"]
+        data = self.reglages()
+        self.assertEqual(list(data["extraKnownMarketplaces"]), [nom])
+        self.assertEqual(list(data["enabledPlugins"]), [f"kalmia@{nom}"])
 
 
 class AucuneDonneeDeProjet(unittest.TestCase):
