@@ -1,0 +1,27 @@
+{
+  "extraKnownMarketplaces": {
+    "outils-claude": {
+      "source": {
+        "source": "github",
+        "repo": "remtav/outils-claude"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "kalmia@outils-claude": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 120,
+            "command": "claude plugin marketplace update outils-claude >/dev/null 2>&1; claude plugin update kalmia@outils-claude -s project >/dev/null 2>&1; true"
+          }
+        ]
+      }
+    ]
+  }
+}
