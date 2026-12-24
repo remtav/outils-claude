@@ -31,6 +31,8 @@ import sys
 BRANCH = "main"
 TEST_CONFIG = os.path.join(".claude", "tests-complets")
 FALLBACK_CONFIG = os.path.join(".claude", "verification-implementeur")
+# Message du script de vérification pas encore rempli de remtav/repo-template : il réussit sans rien tester.
+PLACEHOLDER = "aucune vérification configurée"
 MERGE_RE = re.compile(r"^Merge pull request #(\d+) from ")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SQUASH_RE = re.compile(r"\(#(\d+)\)\s*$")
@@ -126,8 +128,21 @@ def test_command():
                "dans le projet (ou lance /kalmia:installer-vagues), ou définis RELEASE_TEST_CMD")
 
 
+def refuse_placeholder(test_cmd):
+    """Stop si la commande lance un script du dépôt resté au gabarit (aucun test réel)."""
+    root = git("rev-parse", "--show-toplevel").stdout.strip()
+    for word in test_cmd.split():
+        path = os.path.join(root, word)
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8", errors="replace") as f:
+                if PLACEHOLDER in f.read():
+                    raise Stop(f"{word} n'est pas rempli (« {PLACEHOLDER} ») : aucun test réel. "
+                               "Écris les vérifications et retire ce message.")
+
+
 def run_tests():
     test_cmd = test_command()
+    refuse_placeholder(test_cmd)
     print(f"Tests : {test_cmd}", flush=True)
     if subprocess.run(test_cmd, shell=True).returncode != 0:
         raise Stop(f"tests échoués ({test_cmd})")
