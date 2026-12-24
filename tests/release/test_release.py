@@ -204,9 +204,9 @@ class Notes(DepotJetable):
 class CommandeDuProjet(DepotJetable):
     """Commande de tests lue dans le projet (plus de « npm ci && npm test » par défaut)."""
 
-    def write_config(self, content):
+    def write_config(self, content, name="tests-complets"):
         os.makedirs(os.path.join(self.work, ".claude"), exist_ok=True)
-        with open(os.path.join(self.work, ".claude", "tests-complets"), "w") as f:
+        with open(os.path.join(self.work, ".claude", name), "w") as f:
             f.write(content)
         git(self.work, "add", ".claude")
         git(self.work, "commit", "-q", "-m", "config")
@@ -219,6 +219,18 @@ class CommandeDuProjet(DepotJetable):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertTrue(os.path.exists(marker))
         self.assertEqual(self.tags(self.origin), ["v0.1"])
+
+    def test_sans_tests_complets_la_verification_rapide_sert(self):
+        self.write_config("true\n", "verification-implementeur")
+        proc = self.run_script("tag", "v0.1", "--notes", self.notes_file(), test_cmd=None)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_tests_complets_vide_ne_se_replie_pas(self):
+        self.write_config("true\n", "verification-implementeur")
+        self.write_config("# rien\n")
+        proc = self.run_script("tag", "v0.1", "--notes", self.notes_file(), test_cmd=None)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(self.tags(self.origin), [])
 
     def test_variable_prioritaire_sur_le_fichier(self):
         self.write_config("false\n")

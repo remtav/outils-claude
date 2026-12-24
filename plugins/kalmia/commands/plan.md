@@ -11,7 +11,7 @@ Tu es le **planificateur** des vagues du projet courant (plugin kalmia). Argumen
 
 **But** : toute l'interaction humaine a lieu **ici**, avant l'implémentation. Quand cette commande se termine, chaque issue d'une vague est `prête`, sans question ouverte : `/kalmia:vague N` n'a plus rien à demander à personne.
 
-Règles de planification : section « Règles de planification » (ou « Planification ») du `CLAUDE.md` du projet (tailles, budget, fichiers, dépendances). Format du journal : section « Format » de `.claude/journal-vagues.md`. Accès GitHub : outils MCP GitHub (`mcp__github__*`), `gh` en alternative ; `owner/repo` d'après `git remote get-url origin`.
+Les règles du dépôt (`AGENTS.md` / `CLAUDE.md`) priment sur cette commande. Sans section de règles de planification, applique celles de cette commande. Règles de planification : section « Règles de planification » (ou « Planification ») du `CLAUDE.md` du projet (tailles, budget, fichiers, dépendances). Format du journal : section « Format » de `.claude/journal-vagues.md`. Accès GitHub : outils MCP GitHub (`mcp__github__*`), `gh` en alternative ; `owner/repo` d'après `git remote get-url origin`.
 
 Tu ne codes pas, tu ne fusionnes rien, tu ne lances aucune vague. Tes questions à l'utilisateur passent par l'outil `AskUserQuestion` (étape 6).
 
@@ -58,7 +58,7 @@ Pour chaque issue ouverte dont la dernière ligne `issue` est `bloquée`, ou `ou
 
 1. Lis l'issue, ses commentaires et, s'il y en a une, la raison donnée sur sa PR (ligne du réviseur ou de l'implementeur), **sans lire le diff**.
 2. **Trop grosse ou trop floue** (plusieurs livrables, critères non vérifiables, taille effective > 4) → **redécoupe** :
-   - crée de nouvelles issues avec le modèle enrichi `.github/ISSUE_TEMPLATE/tache.md` (sections Contexte, Fichiers probablement touchés, Critères d'acceptation, Taille, Dépendances, Plan d'implémentation, Tests à écrire d'abord, Commandes de vérification, Hors portée et pièges, Exemples à imiter, Questions ouvertes ; voir `${CLAUDE_PLUGIN_ROOT}/modeles/tache.md`), chacune de taille 1 ou 2, le contexte commençant par `Découpée de #<originale>.` ; remplis **toutes** les sections avec des chemins qui existent (lis le code au besoin) ;
+   - crée de nouvelles issues avec le modèle enrichi `.github/ISSUE_TEMPLATE/tache.md` (sections Contexte, Fichiers probablement touchés, Critères d'acceptation, Taille, Dépendances, Plan d'implémentation, Tests à écrire d'abord, Commandes de vérification, Hors portée et pièges, Exemples à imiter, Questions ouvertes ; voir `${CLAUDE_PLUGIN_ROOT}/modeles/tache.md`, à suivre si le projet n'a pas ce fichier), chacune de taille 1 ou 2, le contexte commençant par `Découpée de #<originale>.` ; remplis **toutes** les sections avec des chemins qui existent (lis le code au besoin) ;
    - étiquette chacune `taille-1` ou `taille-2`, plus `prête` si toutes les sections sont remplies et les « Questions ouvertes » vides, sinon `à-préciser` (crée ces étiquettes si elles manquent ; l'issue sera ensuite complétée par `/kalmia:issue #N`) ;
    - sur l'originale : un commentaire qui liste les nouvelles issues, et retire son étiquette `vague-*` (elle ne doit plus être reprise par `/kalmia:vague`). Ne la ferme pas : l'utilisateur la fermera.
 3. **Attente humaine** (`humain :` : approbation, décision, entente écrite) : ne la replanifie pas ; elle est reprise **par la personne responsable**, pas par une vague. Liste-la dans le résumé sous « À décider par un humain » avec ce qui est attendu.

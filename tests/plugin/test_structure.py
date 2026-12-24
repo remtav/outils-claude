@@ -135,7 +135,7 @@ class Composants(unittest.TestCase):
         for model in ("tache.md", "journal-vagues.md", "verification-implementeur", "tests-complets",
                       "regles-planification.md", "regles-communes.md", "pull_request_template.md",
                       "adr-gabarit.md", "verifier-conventions.sh", "conventions.yml", "pre-commit-config.yaml",
-                      "ci.yml", "dependabot.yml", "claude-review.yml", "settings.json"):
+                      "ci.yml", "dependabot.yml", "claude-review.yml", "settings.json", "regles-depot-prioritaire.md"):
             self.assertIn(f"`{model}`" if model not in sans_accents else model, text)
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "modeles", model)), model)
 
@@ -361,6 +361,19 @@ class ReglesCommunes(unittest.TestCase):
         text = read(os.path.join(PLUGIN, "commands", "installer-vagues.md"))
         for mot in ("regles-communes.md", "@AGENTS.md", "## Définition de terminé commune"):
             self.assertIn(mot, text)
+
+
+class DepotPrioritaire(unittest.TestCase):
+    """Les règles et l'outillage du dépôt priment sur ceux du plugin (pas de doublons)."""
+
+    def test_installateur_reconnait_le_modele_de_depot(self):
+        text = read(os.path.join(PLUGIN, "commands", "installer-vagues.md"))
+        for mot in ("## 0. Le dépôt prime", "remtav/repo-template", "scripts/demarrer.sh"):
+            self.assertIn(mot, text)
+
+    def test_commandes_cedent_aux_regles_du_depot(self):
+        for name in ("vague", "plan"):
+            self.assertRegex(read(os.path.join(PLUGIN, "commands", f"{name}.md")), r"priment\**\s+sur cette commande")
 
 
 class TestCommandeUpdate(unittest.TestCase):

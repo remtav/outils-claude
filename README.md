@@ -31,6 +31,8 @@ L'orchestrateur reste léger en contexte : il délègue chaque issue à un sous-
 
    ou `/kalmia:installer-vagues "<commande de vérification>"` pour imposer la commande de vérification rapide. La commande demande l'autorisation d'écrire dans `.claude/` (dossier protégé par Claude Code). Elle n'écrase aucun fichier existant et peut être relancée. Elle installe aussi une base de bonnes pratiques : CI de conventions (`conventions.yml` : branche, commits, gitleaks, actionlint) et `pre-commit`, CI de base (`ci.yml`, qui lance la vérification rapide) et Dependabot mensuel, revue Claude en CI (`claude-review.yml`, secret `CLAUDE_CODE_OAUTH_TOKEN` : `claude setup-token` puis `gh secret set CLAUDE_CODE_OAUTH_TOKEN` ; sans lui, la revue est sautée), règles communes dans `CLAUDE.md` et gabarits de PR et d'ADR. Supprimer avant de commiter ce qu'on ne veut pas.
 
+**Le dépôt prime** : l'installateur ne double pas ce qui existe déjà. Dans un dépôt issu de [`remtav/repo-template`](https://github.com/remtav/repo-template), il n'ajoute que le journal, la commande de vérification, les réglages manquants, les étiquettes et une courte section dans `AGENTS.md` ; les règles du dépôt priment aussi pendant les vagues.
+
 3. Relire et commiter les fichiers créés, puis `/kalmia:issue #N` pour chaque issue existante (elles n'ont pas l'étiquette `prête` : c'est voulu), `/kalmia:plan` et `/kalmia:vague 1`.
 
 **Préparer (Opus) → vague (Sonnet)** : `/kalmia:issue` met l'effort de réflexion dans l'issue ; `/kalmia:vague` ne confie à Sonnet que les issues `prête`.
@@ -93,7 +95,7 @@ Le plugin ne contient **aucune donnée de projet**. Commandes et hooks lisent et
 | `CLAUDE.md` (ou `AGENTS.md`), section « Définition de terminé commune » | cases recopiées dans chaque PR, liste de contrôle de revue, conditions de fusion | `kalmia:implementeur`, `kalmia:reviseur`, revue Claude |
 | `.github/pull_request_template.md` | gabarit de PR (mêmes blocs que l'implémenteur) | GitHub |
 | `.claude/verification-implementeur` | commande de vérification rapide (1ʳᵉ ligne utile) ; variable `VERIFICATION_IMPLEMENTEUR` prioritaire | contrôle de fin de l'implémenteur ; lu aussi par la CI de base (`ci.yml`) |
-| `.claude/tests-complets` | suite de tests complète (1ʳᵉ ligne utile) ; variable `RELEASE_TEST_CMD` prioritaire | `/kalmia:release` (`release.py tests` et `tag`) |
+| `.claude/tests-complets` | suite de tests complète (1ʳᵉ ligne utile) ; variable `RELEASE_TEST_CMD` prioritaire | `/kalmia:release` (`release.py tests` et `tag`) ; sans ce fichier, la vérification rapide sert |
 | `.github/ISSUE_TEMPLATE/tache.md` | modèle d'issue | `/kalmia:plan`, `/kalmia:release` |
 | hooks propres (lint, gardes d'autres agents) | `.claude/settings.json` du projet | Claude Code |
 
@@ -141,7 +143,7 @@ plugins/kalmia/
 ├── commands/      vague.md, plan.md, release.md, installer-vagues.md, issue.md, update.md
 ├── hooks/         hooks.json, garde-agents-vague.py, garde-fusion.py, implementeur-stop-check.py, etat_arbre.py
 ├── scripts/       release.py
-└── modeles/       settings.json, tache.md, journal-vagues.md, sequence-vagues.md, regles-planification.md, verification-implementeur, tests-complets, regles-communes.md, pull_request_template.md, adr-gabarit.md,
+└── modeles/       settings.json, tache.md, journal-vagues.md, sequence-vagues.md, regles-planification.md, verification-implementeur, tests-complets, regles-communes.md, regles-depot-prioritaire.md, pull_request_template.md, adr-gabarit.md,
                   verifier-conventions.sh, pre-commit-config.yaml, conventions.yml, ci.yml, dependabot.yml, claude-review.yml
 ```
 

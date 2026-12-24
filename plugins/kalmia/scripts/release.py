@@ -15,7 +15,8 @@
       annoté sur HEAD, puis push du tag seul vers origin. Sinon : aucun tag.
 
 Suite de tests complète : variable RELEASE_TEST_CMD, sinon première ligne utile
-(non vide, sans « # ») du fichier .claude/tests-complets du dépôt courant.
+(non vide, sans « # ») du fichier .claude/tests-complets du dépôt courant, sinon de
+.claude/verification-implementeur (dépôt dont une seule commande vérifie tout).
 Aucune commande par défaut : sans réglage, arrêt (aucun tag).
 Le script travaille dans le dépôt courant (le projet), jamais dans le plugin.
 
@@ -29,6 +30,7 @@ import sys
 
 BRANCH = "main"
 TEST_CONFIG = os.path.join(".claude", "tests-complets")
+FALLBACK_CONFIG = os.path.join(".claude", "verification-implementeur")
 MERGE_RE = re.compile(r"^Merge pull request #(\d+) from ")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SQUASH_RE = re.compile(r"\(#(\d+)\)\s*$")
@@ -109,8 +111,12 @@ def test_command():
     if os.environ.get("RELEASE_TEST_CMD"):
         return os.environ["RELEASE_TEST_CMD"]
     root = git("rev-parse", "--show-toplevel").stdout.strip()
+    # Un fichier tests-complets présent mais vide reste une erreur : pas de repli silencieux.
+    config = os.path.join(root, TEST_CONFIG)
+    if not os.path.exists(config):
+        config = os.path.join(root, FALLBACK_CONFIG)
     try:
-        with open(os.path.join(root, TEST_CONFIG), encoding="utf-8") as f:
+        with open(config, encoding="utf-8") as f:
             for line in f:
                 if line.strip() and not line.lstrip().startswith("#"):
                     return line.strip()

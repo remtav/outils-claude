@@ -9,6 +9,18 @@ Les modèles sont dans le plugin, en lecture seule : `${CLAUDE_PLUGIN_ROOT}/mode
 
 Ne crée ni branche, ni commit, ni PR : l'utilisateur relit et commite lui-même.
 
+## 0. Le dépôt prime
+
+**Ce que le dépôt fait déjà prime sur ce que ce plugin installe** : ne crée jamais un fichier, une section ou un workflow qui double un équivalent existant, même sous un autre nom (ex. `.github/issue_template.md` vaut pour `tache.md`, un workflow qui fait déjà la revue IA vaut pour `claude-review.yml`). Note-le « remplacé par <fichier> ».
+
+**Dépôt issu du modèle `remtav/repo-template`** (`AGENTS.md`, `scripts/verifier.sh` et `scripts/demarrer.sh` présents) : ses règles, sa CI (conventions, secrets, revue IA), ses gabarits et Dependabot suffisent. Les étapes 2 à 4 se réduisent à :
+
+- créer, s'ils manquent : `.claude/settings.json`, `.claude/journal-vagues.md` et `.claude/verification-implementeur` (`bash scripts/verifier.sh`) ;
+- ajouter à la fin d'`AGENTS.md` le modèle `regles-depot-prioritaire.md`, s'il n'a pas de section `## Vagues (plugin kalmia)` ;
+- créer les étiquettes `taille-1`, `taille-2`, `taille-4`, `approbation-humaine`, `prête` et `à-préciser` seulement (commandes à l'étape 4).
+
+Rien d'autre : ni `tache.md`, ni `tests-complets` (la release reprend alors la vérification rapide), ni `approbation-humaine`, ni `binaires-autorises` (à créer à la main au premier besoin), ni règles communes ou de planification. Passe ensuite au résumé. Les étapes qui suivent valent pour les autres dépôts.
+
 ## 1. Commandes de vérification
 
 Détermine deux commandes, dans cet ordre de priorité :
