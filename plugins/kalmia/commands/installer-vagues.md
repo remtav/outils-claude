@@ -19,7 +19,7 @@ Ne crée ni branche, ni commit, ni PR : l'utilisateur relit et commite lui-même
 - ajouter à la fin d'`AGENTS.md` le modèle `regles-depot-prioritaire.md`, s'il n'a pas de section `## Vagues (plugin kalmia)` ;
 - créer les étiquettes `taille-1`, `taille-2`, `taille-4`, `approbation-humaine`, `prête` et `à-préciser` seulement (commandes à l'étape 4).
 
-Rien d'autre : ni `tache.md`, ni `tests-complets` (la release reprend alors la vérification rapide), ni `approbation-humaine`, ni `binaires-autorises` (à créer à la main au premier besoin), ni règles communes ou de planification. Passe ensuite au résumé. Les étapes qui suivent valent pour les autres dépôts.
+Rien d'autre : ni `tache.md`, ni `tests-complets` (la release reprend alors la vérification rapide), ni les fichiers `.claude/approbation-humaine` et `.claude/binaires-autorises` (à créer à la main au premier besoin ; l'étiquette `approbation-humaine`, elle, est créée), ni règles communes ou de planification. Si `scripts/verifier.sh` affiche encore « aucune vérification configurée », signale-le sous `À vérifier :` (la release refusera de poser un tag). Passe ensuite au résumé. Les étapes qui suivent valent pour les autres dépôts.
 
 ## 1. Commandes de vérification
 

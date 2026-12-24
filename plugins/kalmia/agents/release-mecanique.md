@@ -17,7 +17,7 @@ Avant chaque tâche, mets `main` à jour : `git fetch origin main`, `git switch 
 
 ### `tests`
 
-1. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/release.py" tests` : lance la suite de tests complète du projet (variable `RELEASE_TEST_CMD`, sinon première ligne utile de `.claude/tests-complets` du projet ; sans réglage, le script s'arrête en échec).
+1. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/release.py" tests` : lance la suite de tests complète du projet (variable `RELEASE_TEST_CMD`, sinon première ligne utile de `.claude/tests-complets` du projet, sinon celle de `.claude/verification-implementeur` ; sans réglage, le script s'arrête en échec).
 2. Réponse, une ligne : `tests | réussi | <SHA court de main>` ou `tests | échec | <SHA court> | <commande ou test en échec, en quelques mots>`.
 
 ### `notes <tag> [depuis=<commit|tag|AAAA-MM-JJ>] sortie=<fichier>`

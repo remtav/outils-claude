@@ -225,6 +225,16 @@ class CommandeDuProjet(DepotJetable):
         proc = self.run_script("tag", "v0.1", "--notes", self.notes_file(), test_cmd=None)
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
+    def test_script_de_verification_non_rempli_aucun_tag(self):
+        with open(os.path.join(self.work, "verifier.sh"), "w", encoding="utf-8") as f:
+            f.write('echo "aucune vérification configurée."\n')
+        git(self.work, "add", "verifier.sh")
+        self.write_config("bash verifier.sh\n", "verification-implementeur")
+        proc = self.run_script("tag", "v0.1", "--notes", self.notes_file(), test_cmd=None)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("n'est pas rempli", proc.stderr)
+        self.assertEqual(self.tags(self.origin), [])
+
     def test_tests_complets_vide_ne_se_replie_pas(self):
         self.write_config("true\n", "verification-implementeur")
         self.write_config("# rien\n")
