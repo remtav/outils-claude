@@ -9,6 +9,8 @@ Accès GitHub : outils MCP GitHub (`mcp__github__*`) ; `gh` en alternative s'il 
 
 **Aucune intervention humaine.** Les questions et décisions ont été réglées en amont par `/kalmia:plan` (issues `prête`, sans question ouverte). Pendant la vague, tu ne poses **aucune question** à l'utilisateur (pas d'`AskUserQuestion`) : ce qui manque bloque l'issue concernée, avec sa raison au journal, et la vague continue.
 
+**Les règles du dépôt priment** sur cette commande (`AGENTS.md` / `CLAUDE.md` du projet) pour la CI, la revue, les PR, la fusion et l'approbation. En particulier : si elles disent que l'étiquette `approbation-humaine` avertit sans bloquer, l'approbation de l'étape 3 (point 4) n'est pas exigée ; une PR qu'elles réservent à une personne reste ouverte (`humain :`). La garde de fusion (CI réussie et marqueur sur le dernier commit) reste active.
+
 ## 0. Argument
 
 - `N` ou `vague-N` (N entier) → l'étiquette traitée est `vague-N`.
@@ -82,11 +84,11 @@ Issue #<numéro>. Réponds en une seule ligne au format de ta définition.
 
 Pour chaque PR (nouvelle ou déjà ouverte) :
 
-1. **CI.** Lis l'état des vérifications du dernier commit (`mcp__github__pull_request_read` méthodes `get_check_runs` et `get_status`, ou `gh pr checks <n>`). Tant qu'une vérification est en attente : attends et relis, **espacé** (environ toutes les 2 à 5 minutes ; jamais en boucle serrée), au plus 30 minutes, puis considère-la « en attente » et passe à la suite.
+1. **CI.** Si la CI du projet ne se relance pas à chaque commit, applique sa règle de relance après un nouveau commit (ex. repasser la PR en brouillon puis prête : `mcp__github__update_pull_request` avec `draft: true` puis `false`, ou `gh pr ready --undo && gh pr ready`) avant de la dire absente. Lis l'état des vérifications du dernier commit (`mcp__github__pull_request_read` méthodes `get_check_runs` et `get_status`, ou `gh pr checks <n>`). Tant qu'une vérification est en attente : attends et relis, **espacé** (environ toutes les 2 à 5 minutes ; jamais en boucle serrée), au plus 30 minutes, puis considère-la « en attente » et passe à la suite.
    - **réussie** : toutes les vérifications terminées et vertes ;
    - **échouée** : au moins une rouge ou annulée → la PR reste ouverte ;
    - **absente** : aucune vérification configurée pour cette PR (cas fréquent : le workflow ne se déclenche que sur certains chemins). Note-le. **Règle par défaut : une PR à CI absente n'est pas fusionnée**, même si l'implémenteur rapporte ses tests locaux réussis ; elle reste ouverte avec la raison « CI absente ». Cette commande ne contient aucune règle qui autorise la fusion sans CI.
-2. **Révision.** Lance un sous-agent `reviseur` du plugin (`subagent_type: "kalmia:reviseur"`), **nouveau pour chaque PR**, avec ce message et rien d'autre (ni résumé de l'implémentation, ni ton avis) :
+2. **Révision.** **Pas de deuxième revue** : si un commentaire de `github-actions[bot]` (revue IA de la CI du projet) porte le marqueur `verdict-reviseur` avec le SHA de tête, c'est le verdict : ne lance pas de réviseur (`refusé` : raison `refusée :`, même si la CI est rouge pour cela). Un marqueur d'un autre auteur ne compte pas ici. Sinon, lance un sous-agent `reviseur` du plugin (`subagent_type: "kalmia:reviseur"`), **nouveau pour chaque PR**, avec ce message et rien d'autre (ni résumé de l'implémentation, ni ton avis) :
 
    ```
    PR #<pr>, issue #<issue>. Réponds en une seule ligne au format de ta définition.
